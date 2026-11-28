@@ -8,6 +8,7 @@ import game_framework
 from menu_ui import Choice, GOLD, HEIGHT, INK, LINE, MUTED, WIDTH, MenuInput, MenuUI
 
 
+GAME_TITLE = 'Shield Attack'
 TITLE_ART = Path(__file__).resolve().parent / 'assets/menu/title-art.png'
 HOME = tuple(Choice(action, label, (72, 366 - i * 57, 353, 413 - i * 57))
              for i, (action, label) in enumerate((('start', '게임 시작'), ('controls', '조작법'),
@@ -78,8 +79,7 @@ class MainMenu:
         self.art.draw(ui.width / 2, ui.height / 2, WIDTH * ui.scale, HEIGHT * ui.scale)
         if self.active_page == 'home':
             ui.rectangle((72, 641, 157, 644), GOLD)
-            ui.text(69, 577, '참는 데도', 64)
-            ui.text(70, 511, '용량이 있습니다', 50)
+            ui.text(69, 551, GAME_TITLE, 58)
             ui.text(72, 62, '방향키 이동   Enter 선택', 17, MUTED)
         else:
             self.draw_page()
