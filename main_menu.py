@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pico2d
 
+import game_audio
 import game_framework
 from menu_ui import Choice, GOLD, HEIGHT, INK, LINE, MUTED, WIDTH, MenuInput, MenuUI
 
@@ -39,6 +40,7 @@ class MainMenu:
         self.active_page = 'home'
         self.input = MenuInput()
         self.home_selection = 0
+        game_audio.play_music('menu_music')
 
     def items(self):
         if self.active_page == 'home':
@@ -52,6 +54,8 @@ class MainMenu:
             return
         for event in events:
             action = self.input.handle(event, self.ui, self.items())
+            if action and (action != 'back' or self.active_page != 'home'):
+                game_audio.play_effect('button')
             if action == 'start':
                 import play_mode
                 game_framework.change_mode(play_mode)
@@ -109,6 +113,7 @@ class MainMenu:
             ui.text(374, 297, '슬라이더 또는 좌우 방향키로 조절합니다.', 17, MUTED)
 
     def finish(self):
+        game_audio.stop_music()
         self.art = None
         self.ui.close()
 

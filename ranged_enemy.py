@@ -2,6 +2,7 @@
 
 from math import atan2, hypot
 
+import game_audio
 import game_framework
 from enemy import MeleeEnemy
 from projectile import Projectile
@@ -54,6 +55,7 @@ class RangedEnemy(MeleeEnemy):
         self.moving, self.visual_time = False, 0.0
         if self.cooldown <= 1e-9:
             self.shots += 1
+            game_audio.play_effect('ranged_cast')
             self.add_projectile(Projectile(('bullet', self.identifier, self.shots), self.x, self.y,
                                            self.angle, self.data, self.player))
             self.cooldown = self.data['attack_interval_s']

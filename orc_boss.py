@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from math import atan2, cos, hypot, pi, radians, sin, sqrt
 from random import Random
 
+import game_audio
 import game_framework
 from boss_data import BOSSES, CHARGES, ROCKS, SLAMS, SWINGS
 from enemy import MeleeEnemy
@@ -31,6 +32,7 @@ class FallingRock:
 class OrcBoss(MeleeEnemy):
     sprite_actor = 'boss'
     death_action = 'collapse'
+    hold_death_pose = True
     can_be_stunned = False
     takes_space_priority = False
 
@@ -58,6 +60,7 @@ class OrcBoss(MeleeEnemy):
     def take_damage(self, amount):
         super().take_damage(amount)
         if self.hp == 0:
+            game_audio.stop_effect('boss_charge')
             self.rocks.clear()
             self.eruption = None
 
@@ -113,6 +116,8 @@ class OrcBoss(MeleeEnemy):
             if result == 'parry':
                 self.staggered = True
                 self.recover()
+                game_audio.play_effect('boss_recoil')
+                game_audio.play_effect('boss_recoil_armour')
                 return
         self.x += cos(self.angle) * distance
         self.y += sin(self.angle) * distance
@@ -122,6 +127,7 @@ class OrcBoss(MeleeEnemy):
             self.recover()
 
     def slam(self):
+        game_audio.play_effect('boss_slam')
         player = self.player
         self.eruption = StoneEruption(self.x, self.y, SLAM['radius_m'], SLAM['spikes'],
                                      SLAM['eruption_s'], self.attack_count)
@@ -151,6 +157,8 @@ class OrcBoss(MeleeEnemy):
         for index, rock in enumerate(self.rocks):
             if not rock.spent and self.age >= rock.impact_at:
                 rock.spent = True
+                if index == 0:
+                    game_audio.play_effect('boss_rocks')
                 if circle_intersects_polygon(rock.x, rock.y, ROCK['radius_m'], body):
                     energy = combat.settings['energy_max'] * ROCK['energy_ratio']
                     combat.receive((*self.attack_id, index), rock, ROCK['damage'], energy, facing=True)
@@ -172,6 +180,8 @@ class OrcBoss(MeleeEnemy):
             self.recover()
 
     def recover(self):
+        if self.pattern == 'charge':
+            game_audio.stop_effect('boss_charge')
         self.state, self.age, self.moving = 'recovery', 0.0, False
         self.visual_time = 0.0
 
@@ -207,7 +217,10 @@ class OrcBoss(MeleeEnemy):
             if self.pattern == 'slam':
                 self.slam()
             elif self.pattern == 'swing':
+                game_audio.play_effect('boss_swing')
                 self.swing()
+            elif self.pattern == 'charge':
+                game_audio.play_effect('boss_charge')
         elif self.state == 'charge':
             self.charge_step(dt)
         elif self.state == 'swing':

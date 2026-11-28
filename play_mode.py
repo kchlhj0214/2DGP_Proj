@@ -4,6 +4,7 @@ import sys
 
 import pico2d
 
+import game_audio
 import game_framework
 import game_world
 from arena import Arena
@@ -18,6 +19,7 @@ from sprites import SpriteLibrary
 from patch_autopilot import PatchRound
 from pause_menu import PauseMenu
 from presentation_data import VISUALS
+from victory import VictorySequence
 
 player = arena = camera = None
 focused = True
@@ -27,6 +29,7 @@ projectiles = []
 waves = None
 test_path = autopilot = None
 pause_menu = None
+victory = None
 
 
 def init():
@@ -55,7 +58,7 @@ def init():
 
 
 def handle_events():
-    global focused, paused, pause_menu
+    global focused, paused, pause_menu, victory
     events = pico2d.get_events()
     if any(event.type == pico2d.SDL_QUIT for event in events):
         game_framework.quit()
@@ -68,6 +71,8 @@ def handle_events():
         pause()
         if pause_menu:
             pause_menu.input.dragging = False
+    elif has_focus and not focused and not paused:
+        resume()
     focused = has_focus
     if not focused:
         return
@@ -80,35 +85,43 @@ def handle_events():
             paused = True
             pause()
             break
-        if is_key and (not paused or not pause_menu.confirm):
+        if is_key and (not paused or not pause_menu.confirm) and (victory is None or victory.done):
             if event.key == pico2d.SDLK_r:
                 init()
                 break
             if waves.handle_key(event.key):
+                victory = None
                 break
         if paused:
             action = pause_menu.handle(event)
             if action == 'continue':
                 paused = False
                 resume()
+                game_audio.play_effect('button')
                 break
             if action == 'restart':
                 init()
+                game_audio.play_effect('button')
                 break
             if action == 'menu':
                 from main_menu import MAIN_MENU
                 game_framework.change_mode(MAIN_MENU)
+                game_audio.play_effect('button')
                 break
         elif not waves.won:
             player.handle_event(event)
 
 
 def update():
+    global victory
     if focused and not paused:
         # 실제 경과 시간을 버리지 않고 작게 나눠 회전 칼의 충돌 누락을 방지한다.
         elapsed = game_framework.frame_time
         remaining = elapsed
         effects = player.effects
+        if waves.won and victory is None:
+            waves.resolve_step()
+            victory = VictorySequence(player, waves.boss)
 
         def battle_over():
             return waves.won
@@ -121,8 +134,8 @@ def update():
                     effects.update(frozen)
                     remaining -= frozen
                     continue
-                if waves.won:
-                    waves.boss.death_age += remaining
+                if victory is not None:
+                    victory.update(remaining)
                     effects.update(remaining)
                     break
                 step = min(remaining, SYSTEMS['main']['step_s'])
@@ -137,6 +150,8 @@ def update():
                         projectiles.remove(projectile)
                         game_world.remove_object(projectile)
                 waves.resolve_step()
+                if waves.won:
+                    victory = VictorySequence(player, waves.boss)
                 remaining -= step
         finally:
             game_framework.frame_time = elapsed
@@ -147,7 +162,7 @@ def update():
 
 def render():
     pico2d.clear_canvas()
-    camera.zoom = waves.camera_zoom()
+    camera.zoom = victory.camera_zoom() if victory else waves.camera_zoom()
     pico2d.draw_rectangle(0, 0, camera.width_px, camera.height_px,
                           15, 21, 29, filled=True)
     game_world.render(draw_ground_effects)
@@ -169,19 +184,22 @@ def draw_ground_effects():
 
 def pause():
     player.pause()
+    game_audio.pause()
 
 
 def resume():
     player.pause()
+    game_audio.resume()
 
 
 def finish():
-    global player, arena, camera, enemies, projectiles, waves, autopilot, pause_menu, paused
+    global player, arena, camera, enemies, projectiles, waves, autopilot, pause_menu, paused, victory
     game_world.clear()
     if pause_menu:
         pause_menu.ui.close()
         pause_menu = None
     if player is not None:
+        game_audio.stop_scene()
         player.sprites = player.effects = None
         arena.art = ()
     player = arena = camera = None
@@ -190,3 +208,4 @@ def finish():
     waves = None
     autopilot = None
     paused = False
+    victory = None

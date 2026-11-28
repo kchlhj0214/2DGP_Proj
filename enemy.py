@@ -4,6 +4,7 @@ from math import atan2, cos, hypot, pi, radians, sin
 
 import pico2d
 
+import game_audio
 import game_framework
 from enemy_awareness import EnemyAwareness
 from game_data import CHARACTERS, VIEWPORTS
@@ -17,6 +18,7 @@ from wave_data import SETTINGS
 class MeleeEnemy:
     sprite_actor = 'melee'
     death_action = 'collapse'
+    hold_death_pose = False
     recoil_action = 'deflected'
     takes_space_priority = True
     yields_space = False
@@ -163,6 +165,7 @@ class MeleeEnemy:
         if self.state == 'windup' and self.age + 1e-9 >= self.data['windup_s']:
             self.age = max(0.0, self.age - self.data['windup_s'])
             self.state = 'swing'
+            game_audio.play_effect('sword')
             self.attack_count += 1
             self.attack_id = (self.identifier, self.attack_count)
             self.hit = False
@@ -199,7 +202,7 @@ class MeleeEnemy:
             return
         camera = self.player.camera
         if self.hp <= 0:
-            if self.death_age < clip_duration(self.sprite_actor, self.death_action):
+            if self.hold_death_pose or self.death_age < clip_duration(self.sprite_actor, self.death_action):
                 self.player.sprites.draw(self.sprite_actor, self.death_action, self, camera,
                                          self.angle, self.death_age, flash=flash)
             return

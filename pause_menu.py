@@ -2,6 +2,7 @@
 
 import pico2d
 
+import game_audio
 from menu_ui import Choice, GOLD, MUTED, MenuInput, MenuUI
 
 
@@ -45,6 +46,8 @@ class PauseMenu:
             self.input.reset(1)
         elif action in ('back', 'continue'):
             return 'continue'
+        if action:
+            game_audio.play_effect('button')
         return None
 
     def items(self):

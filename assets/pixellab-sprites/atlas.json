@@ -2499,6 +2499,14 @@
         159
       ],
       "fps": 32
+    },
+    {
+      "actor": "hero",
+      "action": "roar",
+      "frames": 7,
+      "loop": false,
+      "file": "hero-roar.png",
+      "fps": 8
     }
   ]
 }

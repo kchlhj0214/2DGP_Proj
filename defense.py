@@ -2,6 +2,7 @@
 
 from math import atan2, cos, hypot, pi, radians
 
+import game_audio
 from beam import Beam
 from combat_data import STAGES, SYSTEMS
 from geometry import draw_sector, sector_points
@@ -112,6 +113,7 @@ class PlayerCombat:
             self.beam.update(dt)
         if self.state == 'beam' and not self.beam.active:
             self.state = 'free'
+            game_audio.stop_effect('beam')
 
     def walking_guard(self):
         return self.state == 'guard' and self.owner.moving
@@ -166,6 +168,7 @@ class PlayerCombat:
         if not self.stunned_one and getattr(source, 'can_be_stunned', True):
             source.stun(self.settings['stun_s'])
             self.stunned_one = True
+        game_audio.play_effect('parry')
         self.feedback('parry')
         return True
 
@@ -183,6 +186,7 @@ class PlayerCombat:
         if self.time < self.success_invuln_until - 1e-9:
             return 'invulnerable'
         if self.state == 'guard' and facing:
+            game_audio.play_effect('guard')
             if guard_push_m:
                 direction = self.incoming_direction(source)
                 self.owner.start_knockback(direction + pi, guard_push_m, guard_push_s)
@@ -204,6 +208,10 @@ class PlayerCombat:
             self.state = 'dead'
             self.owner.pressed_keys.clear()
             self.beam = None
+            game_audio.stop_music()
+            game_audio.stop_effect('beam')
+            game_audio.stop_effect('boss_charge')
+            game_audio.play_effect('defeat')
 
     def draw(self):
         raising = self.position_lock_remaining() > 1e-9

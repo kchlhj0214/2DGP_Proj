@@ -101,5 +101,6 @@ VISUALS = {'arena': {'id': 'arena',
            'raise_s': 0.11,
            'return_s': 0.16,
            'success_hold_s': 0.055},
- 'beam': {'id': 'beam', 'taper_width_ratio': 0.38}}
+ 'beam': {'id': 'beam', 'taper_width_ratio': 0.38},
+ 'victory': {'id': 'victory', 'fall_speed': 0.4, 'landing_hold_s': 0.14}}
 

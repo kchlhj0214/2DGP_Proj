@@ -4,6 +4,7 @@ from collections import deque
 from dataclasses import dataclass
 from math import atan2
 
+import game_audio
 import game_framework
 import game_world
 from combat_data import ENEMIES
@@ -160,6 +161,8 @@ class WaveManager:
         kinds = ([wave['melee_id']] * wave['melee_per_gate']
                  + [wave['ranged_id']] * wave['ranged_per_gate'])
         self.time_limit_s = ENTRY['time_limit_s'] if kinds and self.single_mode is None else None
+        game_audio.stop_effect('boss_charge')
+        game_audio.play_music('boss_music' if self.boss_pending else 'wave_music')
         if self.selection != 'all':
             kinds = [wave[f'{self.selection}_id']] * len(kinds)
         if self.single_mode is not None:
@@ -237,7 +240,11 @@ class WaveManager:
 
     def update(self):
         if self.player.combat.hp > 0:
+            previous = self.elapsed
             self.elapsed += game_framework.frame_time
+            for lift_at in self.gate_lifts.values():
+                if previous <= lift_at < self.elapsed:
+                    game_audio.play_effect('gate')
             while self.queue and self.queue[0].arrival_at <= self.elapsed + 1e-9:
                 entry = self.queue.popleft()
                 entry.advance(entry.arrival_at, self.portal_distance, self.choose_landing)
@@ -246,6 +253,7 @@ class WaveManager:
                 entry.advance(self.elapsed, self.portal_distance, self.choose_landing)
             if self.boss_pending and self.elapsed + 1e-9 >= BOSS['arrival_s']:
                 self.boss = OrcBoss(f'{self.generation}:boss', self.player)
+                game_audio.play_effect('boss_spawn')
                 self.enemies.append(self.boss)
                 game_world.add_object(self.boss, 1)
 
