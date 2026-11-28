@@ -1,33 +1,80 @@
 """Session audio shared by menus, battle and the victory sequence."""
 
+import json
+import os
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import pico2d
 
 
-volume = 100
+DEFAULT_VOLUMES = {'music': 35, 'effects': 100, 'ui': 100}
+volumes = DEFAULT_VOLUMES.copy()
 ASSETS = Path(__file__).resolve().parent / 'assets/audio'
 FORMATS = ('.wav', '.ogg', '.mp3')
 MOTION_CHANNELS = {'boss_charge': 0, 'beam': 1}
+UI_CHANNEL = 2
 _ready = False
+_effect_channels = ()
 _effects = {}
 _music = None
 _music_cue = None
 
 
 def start():
-    global _ready
+    global _ready, _effect_channels
     _ready = True
-    pico2d.Mix_ReserveChannels(len(MOTION_CHANNELS))
-    set_volume(volume)
+    channel_count = pico2d.Mix_AllocateChannels(-1)
+    _effect_channels = tuple(channel for channel in range(channel_count) if channel != UI_CHANNEL)
+    pico2d.Mix_ReserveChannels(UI_CHANNEL + 1)
+    for group, percent in volumes.items():
+        set_volume(group, percent)
 
 
-def set_volume(percent):
-    global volume
-    volume = max(0, min(100, round(percent)))
-    level = round(128 * volume / 100)
-    pico2d.Mix_Volume(-1, level)
-    pico2d.Mix_VolumeMusic(level)
+def set_volume(group, percent):
+    volumes[group] = max(0, min(100, round(percent)))
+    if not _ready:
+        return
+    level = round(128 * volumes[group] / 100)
+    if group == 'music':
+        pico2d.Mix_VolumeMusic(level)
+    elif group == 'ui':
+        pico2d.Mix_Volume(UI_CHANNEL, level)
+    else:
+        for channel in _effect_channels:
+            pico2d.Mix_Volume(channel, level)
+
+
+def settings_path():
+    directory = Path(os.environ.get('LOCALAPPDATA') or Path.home() / '.config')
+    return directory / 'Shield Attack' / 'audio.json'
+
+
+def load_settings(path):
+    try:
+        settings = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return
+    if isinstance(settings, dict):
+        for group, percent in DEFAULT_VOLUMES.items():
+            value = settings.get(group)
+            set_volume(group, value if type(value) is int else percent)
+
+
+def save_settings(path):
+    temporary = None
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False) as output:
+            temporary = Path(output.name)
+            json.dump(volumes, output)
+        temporary.replace(path)
+    except OSError:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
 def find_audio(cue):
@@ -45,7 +92,8 @@ def play_effect(cue):
         except IOError:
             _effects[cue] = None
     effect = _effects[cue]
-    return bool(effect and pico2d.Mix_PlayChannel(MOTION_CHANNELS.get(cue, -1), effect.wav, 0) >= 0)
+    channel = UI_CHANNEL if cue == 'button' else MOTION_CHANNELS.get(cue, -1)
+    return bool(effect and pico2d.Mix_PlayChannel(channel, effect.wav, 0) >= 0)
 
 
 def stop_effect(cue):
@@ -80,14 +128,16 @@ def stop_music():
 
 def pause():
     if _ready:
-        pico2d.Mix_Pause(-1)
+        for channel in _effect_channels:
+            pico2d.Mix_Pause(channel)
         if _music:
             _music.pause()
 
 
 def resume():
     if _ready:
-        pico2d.Mix_Resume(-1)
+        for channel in _effect_channels:
+            pico2d.Mix_Resume(channel)
         if _music:
             _music.resume()
 

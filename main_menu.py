@@ -6,7 +6,7 @@ import pico2d
 
 import game_audio
 import game_framework
-from menu_ui import Choice, GOLD, HEIGHT, INK, LINE, MUTED, WIDTH, MenuInput, MenuUI
+from menu_ui import Choice, GOLD, HEIGHT, INK, LINE, MUTED, WIDTH, MenuInput, MenuUI, volume_choices
 
 
 GAME_TITLE = 'Shield Attack'
@@ -16,7 +16,7 @@ HOME = tuple(Choice(action, label, (72, 366 - i * 57, 353, 413 - i * 57))
                                                  ('achievements', '업적'), ('sound', '사운드 설정'),
                                                  ('quit', '종료'))))
 BACK = Choice('back', '돌아가기', (374, 112, 554, 160))
-SOUND = (Choice('volume', '전체 음량', (374, 330, 906, 410)), BACK)
+SOUND = (*volume_choices(374, 906, 517), Choice('back', '돌아가기', (374, 159, 554, 207)))
 ACHIEVEMENTS = (
     ('빈틈없는 방패', '패링 행동을 7회 연속 성공합니다.'),
     ('절제된 반격', '4단계 광선을 한 번도 발사하지 않고 클리어합니다.'),
@@ -110,7 +110,7 @@ class MainMenu:
                 ui.text(374, y, key, 20, GOLD)
                 ui.text(570, y, meaning, 18)
         else:
-            ui.text(374, 297, '슬라이더 또는 좌우 방향키로 조절합니다.', 17, MUTED)
+            ui.text(374, 290, '슬라이더 또는 좌우 방향키로 조절합니다.', 17, MUTED)
 
     def finish(self):
         game_audio.stop_music()

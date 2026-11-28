@@ -1,4 +1,6 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from test_scale import read_canvas
@@ -14,13 +16,15 @@ from main_menu import MAIN_MENU
 class MenuTests(unittest.TestCase):
     def setUp(self):
         pico2d.open_canvas(640, 360)
-        game_audio.set_volume(100)
+        game_audio.volumes.update(game_audio.DEFAULT_VOLUMES)
+        game_audio.start()
         game_framework.change_mode(MAIN_MENU)
 
     def tearDown(self):
         while game_framework.stack:
             game_framework.stack.pop().finish()
-        game_audio.set_volume(100)
+        game_audio.finish()
+        game_audio.volumes.update(game_audio.DEFAULT_VOLUMES)
         pico2d.close_canvas()
 
     def event(self, event):
@@ -51,14 +55,21 @@ class MenuTests(unittest.TestCase):
         self.press(pico2d.SDLK_DOWN)
         self.press(pico2d.SDLK_RETURN)
         self.assertEqual(MAIN_MENU.active_page, 'sound')
-        self.mouse(320, 174)
-        self.assertEqual(game_audio.volume, 50)
-        self.mouse(80, 174, pico2d.SDL_MOUSEMOTION)
-        self.assertEqual(game_audio.volume, 0)
-        self.mouse(80, 174, pico2d.SDL_MOUSEBUTTONUP)
+        self.assertEqual(game_audio.volumes, {'music': 35, 'effects': 100, 'ui': 100})
+        self.mouse(339, 245)
+        self.assertEqual(game_audio.volumes['music'], 50)
+        self.mouse(80, 245, pico2d.SDL_MOUSEMOTION)
+        self.assertEqual(game_audio.volumes['music'], 0)
+        self.mouse(80, 245, pico2d.SDL_MOUSEBUTTONUP)
         self.press(pico2d.SDLK_RIGHT)
-        self.assertEqual(game_audio.volume, 5)
-        self.assertEqual(pico2d.Mix_Volume(0, -1), 6)
+        self.assertEqual(game_audio.volumes, {'music': 5, 'effects': 100, 'ui': 100})
+        self.assertEqual(pico2d.Mix_VolumeMusic(-1), 6)
+        self.press(pico2d.SDLK_DOWN)
+        self.press(pico2d.SDLK_LEFT)
+        self.assertEqual(game_audio.volumes['effects'], 95)
+        self.assertEqual(pico2d.Mix_Volume(0, -1), 122)
+        self.assertEqual(pico2d.Mix_Volume(game_audio.UI_CHANNEL, -1), 128)
+        MAIN_MENU.render()
 
     def test_pause_freezes_battle_and_menu_exit_requires_confirmation(self):
         self.press(pico2d.SDLK_RETURN)
@@ -77,32 +88,34 @@ class MenuTests(unittest.TestCase):
         self.assertEqual((player.combat.time, waves.elapsed, player.effects.time), timers)
         play_mode.render()
 
-        self.mouse(249, 173)
-        self.assertLess(game_audio.volume, 50)
-        self.mouse(130, 173, pico2d.SDL_MOUSEBUTTONUP)
-        self.mouse(270, 244)
+        self.mouse(315, 210)
+        self.assertLess(game_audio.volumes['music'], 50)
+        self.mouse(130, 210, pico2d.SDL_MOUSEBUTTONUP)
+        self.mouse(270, 277)
         self.assertFalse(play_mode.paused)
         self.assertIs(play_mode.player, player)
         self.press(pico2d.SDLK_ESCAPE)
 
-        self.mouse(270, 127)
+        self.mouse(270, 110)
         self.assertEqual(play_mode.pause_menu.confirm, 'menu')
         self.press(pico2d.SDLK_RETURN)  # The confirmation defaults to Cancel.
         self.assertTrue(play_mode.paused)
         self.assertIs(play_mode.player, player)
 
-        self.mouse(270, 127)
+        self.mouse(270, 110)
         self.press(pico2d.SDLK_LEFT)
         self.press(pico2d.SDLK_RETURN)
         self.assertIs(game_framework.stack[-1], MAIN_MENU)
         self.assertIsNone(play_mode.player)
-        self.assertLess(game_audio.volume, 50)
+        self.assertLess(game_audio.volumes['music'], 50)
 
     def test_confirmed_restart_starts_a_fresh_battle_at_the_selected_volume(self):
         self.press(pico2d.SDLK_RETURN)
         player = play_mode.player
         player.combat.hp = 40
-        game_audio.set_volume(35)
+        game_audio.set_volume('music', 20)
+        game_audio.set_volume('effects', 75)
+        game_audio.set_volume('ui', 45)
         self.press(pico2d.SDLK_ESCAPE)
         self.press(pico2d.SDLK_DOWN)
         self.press(pico2d.SDLK_RETURN)
@@ -113,4 +126,32 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(play_mode.player.combat.hp, 100)
         self.assertEqual(play_mode.waves.elapsed, 0)
         self.assertFalse(play_mode.paused)
-        self.assertEqual(game_audio.volume, 35)
+        self.assertEqual(game_audio.volumes, {'music': 20, 'effects': 75, 'ui': 45})
+
+    def test_pause_settings_route_the_ui_sample_independently_from_gameplay(self):
+        self.press(pico2d.SDLK_RETURN)
+        self.assertTrue(game_audio.play_effect('beam'))
+        beam_channel = game_audio.MOTION_CHANNELS['beam']
+        self.press(pico2d.SDLK_ESCAPE)
+        self.assertTrue(pico2d.Mix_Paused(beam_channel))
+        self.mouse(339, 148)
+        self.mouse(339, 148, pico2d.SDL_MOUSEBUTTONUP)
+        self.assertEqual(game_audio.volumes, {'music': 35, 'effects': 100, 'ui': 51})
+        self.assertEqual(pico2d.Mix_Volume(game_audio.UI_CHANNEL, -1), 65)
+        self.assertEqual(pico2d.Mix_Volume(beam_channel, -1), 128)
+        self.assertFalse(pico2d.Mix_Paused(game_audio.UI_CHANNEL))
+        self.assertTrue(pico2d.Mix_GetChunk(game_audio.UI_CHANNEL))
+
+    def test_audio_preferences_roundtrip_with_partial_settings(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'Shield Attack' / 'audio.json'
+            game_audio.set_volume('music', 14)
+            game_audio.set_volume('effects', 53)
+            game_audio.set_volume('ui', 30)
+            game_audio.save_settings(path)
+            game_audio.volumes.update(game_audio.DEFAULT_VOLUMES)
+            game_audio.load_settings(path)
+            self.assertEqual(game_audio.volumes, {'music': 14, 'effects': 53, 'ui': 30})
+            path.write_text('{"music": -5, "ui": "loud"}', encoding='utf-8')
+            game_audio.load_settings(path)
+            self.assertEqual(game_audio.volumes, {'music': 0, 'effects': 100, 'ui': 100})
