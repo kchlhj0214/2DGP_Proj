@@ -122,6 +122,7 @@ def validate_presentation(data):
                    'shake_s', 'shake_m', 'max_shake_m'},
         'parry': {'push_height_ratio', 'push_s', 'raise_s', 'return_s', 'success_hold_s'},
         'beam': {'taper_width_ratio'},
+        'victory': {'fall_speed', 'landing_hold_s'},
     }
     paths = {'art', 'water', 'atlas', 'asset_dir', 'sound', 'projectile_art',
              'crypt_art', 'gate_atlas'}
@@ -150,7 +151,7 @@ def validate_presentation(data):
                 raise ValueError('철창 이미지 시트의 칸 수와 기준점이 올바르지 않습니다.')
     assets = next(row for row in rows if row['id'] == 'sprites')
     atlas = json.loads((ROOT / assets['atlas']).read_text(encoding='utf-8'))
-    expected = {'hero': {'idle','guard_walk','guard_walk_front','guard','run','parry'},
+    expected = {'hero': {'idle','guard_walk','guard_walk_front','guard','run','parry','roar'},
                 'melee': {'idle','walk','chop','deflected','collapse'},
                 'ranged': {'idle','walk','cast','stagger','ash'},
                 'boss': {'idle','walk','charge','slam','swing','stagger','recover','collapse'}}
@@ -201,6 +202,9 @@ def validate_presentation(data):
     beam = next(row for row in rows if row['id'] == 'beam')
     if beam['taper_width_ratio'] >= .5:
         raise ValueError('광선 시작부는 끝이 둔각이어야 합니다.')
+    victory = next(row for row in rows if row['id'] == 'victory')
+    if victory['fall_speed'] >= 1:
+        raise ValueError('승리 연출의 쓰러지는 속도는 일반 속도보다 낮아야 합니다.')
     return data
 
 

@@ -1,3 +1,41 @@
 sci-fi-sounds/laserLarge_000.ogg ("Laser large 1 (medium length, medium)", title by Patch) by Kenney (Kenney, https://kenney.nl/assets/sci-fi-sounds), licensed CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). Changed by Patch: credit added to the Ogg comments (not re-encoded).
 
 Shield Attack slows and fades the tail before the next pulse. Each of the three beam pulses starts the resulting clip at the same volume.
+
+## Included sounds
+
+| Game file | Credit |
+| --- | --- |
+| `enemy_hit.wav` | [bones.mp3](https://freesound.org/people/Kneeling/sounds/473526/) by Kneeling, CC0 1.0. Cut to 1.70–2.60 s. |
+| `boss_fall.wav` | [Body - Fall, heavy dangerous](https://freesound.org/people/Vrymaa/sounds/734629/) by Vrymaa, CC0 1.0. Cut to the first impact. |
+| `hero_roar.wav` | [Male Yelling out a War Cry 4 (without reverb)](https://freesound.org/people/WelvynZPorterSamples/sounds/621335/) by WelvynZPorterSamples, CC0 1.0. Shortened and faded. |
+
+## Selected Uppbeat tracks and effects
+
+The game loads these by filename when a licensed `.wav`, `.ogg` or `.mp3` is installed in this directory. To trim and mix the downloaded originals, name them by the stems below in a separate source directory and run `python -m tools.prepare_audio <source-directory>`. For the combined charge sound, the tool produces `boss_charge.wav` from the two source files. Check [Uppbeat licensing](https://uppbeat.io/uppbeat-basic-license) for coverage of the Windows game before distributing the audio.
+
+| Source filename stem | Selected audio |
+| --- | --- |
+| `menu_music` | [Dusklight — all:ambient](https://uppbeat.io/music/tracks/all-ambient/dusklight) |
+| `wave_music` | [Relentless — Iros Young](https://uppbeat.io/music/tracks/iros-young/relentless) |
+| `boss_music` | [Legendary Cataclysm — Aaron Paul Low](https://uppbeat.io/music/tracks/aaron-paul-low/legendary-cataclysm) |
+| `victory_music` | [Halls Of Ancients — Ian Aisling](https://uppbeat.io/music/tracks/ian-aisling/halls-of-ancients) |
+| `sword` | [Sword Woosh](https://uppbeat.io/sfx/sword-woosh/7002/22897) |
+| `guard` | [Dagger Shield Slash](https://uppbeat.io/sfx/dagger-shield-slash/9449/25292) |
+| `parry` | [Sword Clash – Heavy](https://uppbeat.io/sfx/sword-clash-heavy/168364/61860), shared across all enemy types |
+| `player_hit` | [Combat – Punch & Male Grunt](https://uppbeat.io/sfx/combat-punch-male-grunt/167237/58901) |
+| `boss_hit` | [Heavy Thud Impact](https://uppbeat.io/sfx/heavy-thud-impact/829/1450) |
+| `beam` | [Laser Eyes Energy Beam](https://uppbeat.io/sfx/laser-eyes-energy-beam/11833/30605), limited to beam duration |
+| `ranged_cast` | [Magic Spell – Sparkle Blast](https://uppbeat.io/sfx/magic-spell-sparkle-blast/8696/22666) |
+| `boss_spawn` | [Troll Monster – Battle Roar](https://uppbeat.io/sfx/troll-monster-battle-roar/5311/8801) |
+| `charge_run` | [Footsteps Running on Stone](https://uppbeat.io/sfx/footsteps-running-on-stone/4179/17746) |
+| `charge_stomp` | [Giant Monster Footstep](https://uppbeat.io/sfx/giant-monster-footstep/162323/40858), mixed as four impacts |
+| `boss_recoil` | [Boom & Rumble](https://uppbeat.io/sfx/boom-rumble/12402/31008), shortened |
+| `boss_recoil_armour` | [Metal Armour Movement (Medium)](https://uppbeat.io/sfx/metal-armour-movement-medium/7691/23579), shortened |
+| `boss_swing` | [Swoosh – Hard Whoosh](https://uppbeat.io/sfx/swoosh-hard-whoosh/4804/6794) |
+| `boss_slam` | [Rock Impact (Large)](https://uppbeat.io/sfx/rock-impact-large/819/1438) |
+| `boss_rocks` | [Earthquake – Small Shake & Falling Debris](https://uppbeat.io/sfx/earthquake-small-shake-falling-debris/15788/32965) |
+| `button` | [UI – Soft Click](https://uppbeat.io/sfx/ui-soft-click/184339/86586) |
+| `gate` | [Chain Dragged Slowly](https://uppbeat.io/sfx/chain-dragged-slowly/166444/58111) |
+| `footstep` | [Footsteps Walking on Large Stones](https://uppbeat.io/sfx/footsteps-walking-on-large-stones-snow-boots/168801/54229) |
+| `defeat` | [Game Over – Fantasy Game Impact](https://uppbeat.io/sfx/game-over-fantasy-game-impact/167871/59097) |

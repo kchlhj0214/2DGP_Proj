@@ -19,7 +19,7 @@ LABELS = {
     "run": "Run", "guard": "Guard",
     "parry": "Parry", "walk": "Walk", "chop": "Overhead chop", "deflected": "Parried",
     "collapse": "Bone collapse", "cast": "Cast", "stagger": "Stagger", "ash": "Ash",
-    "charge": "Charge", "slam": "Slam", "swing": "Swing", "recover": "Recover",
+    "charge": "Charge", "slam": "Slam", "swing": "Swing", "recover": "Recover", "roar": "Roar",
 }
 
 

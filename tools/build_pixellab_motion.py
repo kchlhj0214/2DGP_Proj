@@ -11,6 +11,11 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
+if __package__:
+    from .build_victory_art import build as build_victory_art
+else:
+    from build_victory_art import build as build_victory_art
+
 
 ROOT = Path(__file__).resolve().parents[1]
 RIGS = json.loads((ROOT / "data/pixellab_motion.json").read_text(encoding="utf-8"))
@@ -724,8 +729,11 @@ def build(actors, directions, source=SOURCE, destination=ASSETS):
     atlas_file = destination / "atlas.json"
     if atlas_file.is_file() and directions == DIRECTIONS:
         previous = json.loads(atlas_file.read_text(encoding="utf-8"))
-        atlas["clips"].extend(clip for clip in previous["clips"] if clip["actor"] == "boss")
+        atlas["clips"].extend(clip for clip in previous["clips"]
+                              if clip["actor"] == "boss" or clip["action"] == "roar")
     atlas_file.write_text(json.dumps(atlas, indent=2) + "\n", encoding="utf-8")
+    if "hero" in actors and directions == DIRECTIONS:
+        build_victory_art(destination)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ from math import atan2, cos, hypot, pi, sin
 
 import pico2d
 
+import game_audio
 import game_framework
 from defense import PlayerCombat
 
@@ -21,6 +22,7 @@ class Player:
         self.projectiles = []
         self.sprites = self.effects = None
         self.moving = False
+        self.footstep_distance = 0.0
         self.knockback = None
         self.visual_motion, self.visual_time = 'idle', 0.0
         self.visual_angle = -pi / 2
@@ -99,7 +101,13 @@ class Player:
             self.x, self.y = self.constrain_position(
                 self.x + dx / length * distance,
                 self.y + dy / length * distance)
-        self.moving = sliding == 0 and hypot(self.x - before[0], self.y - before[1]) > 1e-9
+        distance_moved = hypot(self.x - before[0], self.y - before[1])
+        self.moving = sliding == 0 and distance_moved > 1e-9
+        if self.moving:
+            self.footstep_distance += distance_moved
+            if self.footstep_distance >= self.height * .44:
+                self.footstep_distance %= self.height * .44
+                game_audio.play_effect('footstep')
         state = self.combat.state
         if state == 'guard' or self.combat.position_lock_remaining() > 1e-9:
             self.visual_angle = self.combat.aim

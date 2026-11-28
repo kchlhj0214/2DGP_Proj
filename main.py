@@ -48,9 +48,10 @@ def main():
         # pico2d rewrites the window caption on every event poll to show its FPS.
         canvas.print_fps = lambda: None
         pico2d.SDL_SetWindowTitle(canvas.window, GAME_TITLE.encode('utf-8'))
-        game_audio.set_volume(game_audio.volume)
+        game_audio.start()
         game_framework.run(play_mode if play_mode.test_path is not None else MAIN_MENU)
     finally:
+        game_audio.finish()
         canvas.print_fps = show_fps
         pico2d.close_canvas()
 

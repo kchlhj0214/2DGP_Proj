@@ -51,7 +51,7 @@ class SpriteLibrary:
         self.boss_rock = pico2d.load_image(str(ROOT / ROCKS['main']['art']))
         self.clips = {}
         for clip in ATLAS['clips']:
-            if clip['actor'] != 'boss':
+            if clip['actor'] != 'boss' and clip['action'] != 'roar':
                 self.load_clip(clip, False)
                 self.load_clip(clip, True)
 

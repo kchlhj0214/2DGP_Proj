@@ -2,16 +2,20 @@
 
 from math import pi
 from unittest import TestCase
+from unittest.mock import Mock, call, patch
 
 from test_combat import advance
 from test_scale import read_canvas, scene
 from test_waves import controller, elapse
 from orc_boss import BOSS, CHARGE, ROCK, SLAM, SWING, OrcBoss
 from projectile import Projectile
-from sprites import CLIPS, SpriteLibrary
+from sprites import CLIPS, SpriteLibrary, frame_index
 from wave_data import RANGED
 import game_world
+import game_audio
+import game_framework
 import pico2d
+import play_mode
 
 
 def encounter(player_x=6, player_y=0):
@@ -215,3 +219,64 @@ class BossTests(TestCase):
         self.assertEqual(waves.number, 4)
         self.assertEqual(waves.projectiles, [])
         self.assertNotIn(bolt, game_world.world[1])
+
+    def test_lethal_beam_renders_a_slow_collapse_then_a_locked_victory_roar(self):
+        pico2d.open_canvas(640, 360)
+        previous_frame_time = game_framework.frame_time
+
+        def step(seconds):
+            game_framework.frame_time = seconds
+            play_mode.update()
+
+        try:
+            play_mode.init()
+            player, waves = play_mode.player, play_mode.waves
+            player.x = -6
+            waves.load(4)
+            step(BOSS['arrival_s'] + .02)
+            boss = waves.boss
+            boss.hp = 20
+            waves.add_projectile(Projectile('outside-beam', 0, -14, 0, RANGED['ranged'], player))
+            player.combat.aim, player.combat.energy = 0, 40
+            player.pressed_keys.add(pico2d.SDLK_d)
+            position = player.x, player.y
+            audio = Mock()
+            with patch.object(game_audio, 'play_effect', audio.effect), \
+                 patch.object(game_audio, 'play_music', audio.music):
+                self.assertTrue(player.combat.fire())
+                self.assertTrue(waves.won)
+                step(player.effects.stopped_for + .5)
+                victory = play_mode.victory
+                self.assertAlmostEqual(boss.death_age, .5 * victory.fall_speed)
+                self.assertIsNone(player.combat.beam)
+                self.assertFalse(waves.projectiles)
+                self.assertFalse(player.pressed_keys)
+                self.assertFalse(victory.landed)
+
+                step(victory.landing_at - victory.elapsed + .01)
+                collapse = CLIPS['boss', 'collapse']
+                self.assertEqual(frame_index(collapse, boss.death_age), collapse['frames'] - 1)
+                self.assertFalse(victory.roaring)
+                step(victory.roar_at - victory.elapsed + .1)
+                self.assertEqual(player.visual_motion, 'roar')
+                self.assertEqual(player.visual_angle, -pi / 2)
+                play_mode.render()
+                self.assertIn(('hero', 'roar', False), player.sprites.clips)
+
+                step(victory.music_at - victory.elapsed + .01)
+                step(3.0)
+                self.assertTrue(victory.done)
+                self.assertEqual(player.visual_motion, 'idle')
+                self.assertEqual((player.x, player.y), position)
+                self.assertEqual(boss.death_age, victory.collapse)
+                with patch.object(player.sprites, 'draw', wraps=player.sprites.draw) as draw:
+                    play_mode.render()
+                    self.assertTrue(any(item.args[:3] == ('boss', 'collapse', boss)
+                                        for item in draw.call_args_list))
+                self.assertEqual(audio.mock_calls[-3:], [call.effect('boss_fall'),
+                                                        call.effect('hero_roar'),
+                                                        call.music('victory_music', loop=False)])
+        finally:
+            game_framework.frame_time = previous_frame_time
+            play_mode.finish()
+            pico2d.close_canvas()

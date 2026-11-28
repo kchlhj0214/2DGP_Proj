@@ -31,6 +31,8 @@ class Beam:
         self.age = 0.0
         self.ticks = 0
         self.hit_ids = []
+        if self.owner.effects:
+            self.owner.effects.beam_start()
         self.apply_tick()
         self.erase_projectiles()
 
