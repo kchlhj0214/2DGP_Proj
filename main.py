@@ -4,6 +4,7 @@ from ctypes import byref
 from pathlib import Path
 
 import pico2d
+from pico2d import pico2d as canvas
 
 import game_audio
 import game_framework
@@ -27,7 +28,7 @@ def main():
     # 항상 시트 검증과 코드 생성을 먼저 마친다.
     generate()
     import play_mode
-    from main_menu import MAIN_MENU
+    from main_menu import GAME_TITLE, MAIN_MENU
 
     from game_data import VIEWPORTS
 
@@ -42,10 +43,15 @@ def main():
     width = int(viewport['window_width_px'] * scale)
     height = int(viewport['window_height_px'] * scale)
     pico2d.open_canvas(width, height, sync=True, full=False)
+    show_fps = canvas.print_fps
     try:
+        # pico2d rewrites the window caption on every event poll to show its FPS.
+        canvas.print_fps = lambda: None
+        pico2d.SDL_SetWindowTitle(canvas.window, GAME_TITLE.encode('utf-8'))
         game_audio.set_volume(game_audio.volume)
         game_framework.run(play_mode if play_mode.test_path is not None else MAIN_MENU)
     finally:
+        canvas.print_fps = show_fps
         pico2d.close_canvas()
 
 
