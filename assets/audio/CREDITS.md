@@ -10,6 +10,12 @@ Shield Attack slows and fades the tail before the next pulse. Each of the three 
 | `boss_fall.wav` | [Body - Fall, heavy dangerous](https://freesound.org/people/Vrymaa/sounds/734629/) by Vrymaa, CC0 1.0. Cut to the first impact. |
 | `hero_roar.wav` | [Male Yelling out a War Cry 4 (without reverb)](https://freesound.org/people/WelvynZPorterSamples/sounds/621335/) by WelvynZPorterSamples, CC0 1.0. Shortened and faded. |
 
+## Included music
+
+| Game file | Credit |
+| --- | --- |
+| `boss_music.wav` | [Epic Boss Battle (Seamlessly Looping)](https://opengameart.org/content/boss-battle-music) by Juhani Junkala (SubspaceAudio), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). |
+
 ## Original synthesized effects
 
 The following 18 WAV files are generated with oscillators, noise and resonant filters in `tools/build_game_sfx.py`. The design uses the selected effects' descriptions as references. The generated WAVs contain no recordings from Uppbeat.
@@ -20,13 +26,12 @@ To rebuild and make a single audition file, run `python -m tools.build_game_sfx 
 
 ## Selected Uppbeat tracks and reference effects
 
-The four BGM files still need to be supplied. To import licensed downloads, name them by the stems below in a separate source directory and run `python -m tools.prepare_audio <source-directory>`. Importing an effect replaces its generated WAV. The tool mixes `charge_run` and `charge_stomp` into `boss_charge.wav`. Check [Uppbeat licensing](https://uppbeat.io/uppbeat-basic-license) for coverage of the Windows game before distributing any Uppbeat files.
+The menu, wave and victory MP3 files are local downloads. To import licensed downloads, name them by the stems below in a separate source directory and run `python -m tools.prepare_audio <source-directory>`. Importing an effect replaces its generated WAV. The tool mixes `charge_run` and `charge_stomp` into `boss_charge.wav`. Check [Uppbeat licensing](https://uppbeat.io/uppbeat-basic-license) for coverage of the Windows game before distributing any Uppbeat files.
 
 | Source filename stem | Selected audio |
 | --- | --- |
 | `menu_music` | [Dusklight — all:ambient](https://uppbeat.io/music/tracks/all-ambient/dusklight) |
 | `wave_music` | [Relentless — Iros Young](https://uppbeat.io/music/tracks/iros-young/relentless) |
-| `boss_music` | [Legendary Cataclysm — Aaron Paul Low](https://uppbeat.io/music/tracks/aaron-paul-low/legendary-cataclysm) |
 | `victory_music` | [Halls Of Ancients — Ian Aisling](https://uppbeat.io/music/tracks/ian-aisling/halls-of-ancients) |
 | `sword` | [Sword Woosh](https://uppbeat.io/sfx/sword-woosh/7002/22897) |
 | `guard` | [Dagger Shield Slash](https://uppbeat.io/sfx/dagger-shield-slash/9449/25292) |
