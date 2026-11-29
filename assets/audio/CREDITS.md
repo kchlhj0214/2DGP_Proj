@@ -10,9 +10,17 @@ Shield Attack slows and fades the tail before the next pulse. Each of the three 
 | `boss_fall.wav` | [Body - Fall, heavy dangerous](https://freesound.org/people/Vrymaa/sounds/734629/) by Vrymaa, CC0 1.0. Cut to the first impact. |
 | `hero_roar.wav` | [Male Yelling out a War Cry 4 (without reverb)](https://freesound.org/people/WelvynZPorterSamples/sounds/621335/) by WelvynZPorterSamples, CC0 1.0. Shortened and faded. |
 
-## Selected Uppbeat tracks and effects
+## Original synthesized effects
 
-The game loads these by filename when a licensed `.wav`, `.ogg` or `.mp3` is installed in this directory. To trim and mix the downloaded originals, name them by the stems below in a separate source directory and run `python -m tools.prepare_audio <source-directory>`. For the combined charge sound, the tool produces `boss_charge.wav` from the two source files. Check [Uppbeat licensing](https://uppbeat.io/uppbeat-basic-license) for coverage of the Windows game before distributing the audio.
+The following 18 WAV files are generated with oscillators, noise and resonant filters in `tools/build_game_sfx.py`. The design uses the selected effects' descriptions as references. The generated WAVs contain no recordings from Uppbeat.
+
+The audition order is `sword`, `guard`, `parry`, `player_hit`, `boss_hit`, `beam`, `ranged_cast`, `boss_spawn`, `boss_charge`, `boss_recoil`, `boss_recoil_armour`, `boss_swing`, `boss_slam`, `boss_rocks`, `button`, `gate`, `footstep`, and `defeat`.
+
+To rebuild and make a single audition file, run `python -m tools.build_game_sfx --preview .scratch/shield-attack-sfx-preview.wav`.
+
+## Selected Uppbeat tracks and reference effects
+
+The four BGM files still need to be supplied. To import licensed downloads, name them by the stems below in a separate source directory and run `python -m tools.prepare_audio <source-directory>`. Importing an effect replaces its generated WAV. The tool mixes `charge_run` and `charge_stomp` into `boss_charge.wav`. Check [Uppbeat licensing](https://uppbeat.io/uppbeat-basic-license) for coverage of the Windows game before distributing any Uppbeat files.
 
 | Source filename stem | Selected audio |
 | --- | --- |
