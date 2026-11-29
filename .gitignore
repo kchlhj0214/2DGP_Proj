@@ -5,3 +5,6 @@ __pycache__/
 .pytest_cache/
 *.blend1
 *.blend2
+/assets/audio/menu_music.mp3
+/assets/audio/wave_music.mp3
+/assets/audio/victory_music.mp3
