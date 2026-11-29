@@ -3,14 +3,14 @@
 import pico2d
 
 import game_audio
-from menu_ui import Choice, GOLD, MUTED, MenuInput, MenuUI
+from menu_ui import Choice, GOLD, MUTED, MenuInput, MenuUI, volume_choices
 
 
 PAUSE_ITEMS = (
-    Choice('continue', '이어 하기', (430, 456, 850, 509)),
-    Choice('restart', '다시 시작', (430, 389, 850, 442)),
-    Choice('volume', '전체 음량', (430, 299, 850, 375)),
-    Choice('menu', '메인 메뉴로 이동', (430, 232, 850, 285)),
+    Choice('continue', '이어 하기', (430, 528, 850, 580)),
+    Choice('restart', '다시 시작', (430, 465, 850, 517)),
+    *volume_choices(430, 850, 447),
+    Choice('menu', '메인 메뉴로 이동', (430, 194, 850, 247)),
 )
 CONFIRM_ITEMS = (
     Choice('confirm', '확인', (440, 270, 628, 321)),
@@ -62,7 +62,7 @@ class PauseMenu:
             ui.text(640, 425, question, 30, align='center')
             ui.text(640, 370, '이번 전투 진행 상황이 사라집니다.', 19, MUTED, 'center')
         else:
-            ui.panel((390, 158, 890, 615))
-            ui.text(640, 557, '일시정지', 44, align='center')
-            ui.text(640, 192, 'ESC 이어 하기', 17, GOLD, 'center')
+            ui.panel((390, 137, 890, 680))
+            ui.text(640, 625, '일시정지', 44, align='center')
+            ui.text(640, 166, 'ESC 이어 하기', 17, GOLD, 'center')
         ui.choices(self.items(), self.input.selected)

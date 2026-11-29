@@ -28,8 +28,18 @@ class Choice:
         left, bottom, right, top = self.bounds
         return left <= x <= right and bottom <= y <= top
 
+    @property
+    def is_volume(self):
+        return self.action in game_audio.DEFAULT_VOLUMES
+
     def track(self):
-        return self.bounds[0] + 19, self.bounds[2] - 19
+        return self.bounds[0] + 150, self.bounds[2] - 76
+
+
+def volume_choices(left, right, top):
+    groups = (('music', '배경음악'), ('effects', '게임 효과음'), ('ui', 'UI 소리'))
+    return tuple(Choice(group, label, (left, top - i * 63 - 52, right, top - i * 63))
+                 for i, (group, label) in enumerate(groups))
 
 
 class MenuUI:
@@ -96,7 +106,7 @@ class MenuUI:
             self.rectangle(item.bounds, GOLD if active else LINE, filled=False)
             if active:
                 self.rectangle((left, bottom, left + 4, top), GOLD)
-            if item.action == 'volume':
+            if item.is_volume:
                 self.draw_volume(item)
             else:
                 self.text(left + 19, (top + bottom) / 2, item.label, 23)
@@ -105,13 +115,16 @@ class MenuUI:
 
     def draw_volume(self, item):
         left, bottom, right, top = item.bounds
-        self.text(left + 19, top - 23, item.label, 21)
-        self.text(right - 19, top - 23, f'{game_audio.volume}%', 20, GOLD, 'right')
+        middle = (bottom + top) / 2
+        percent = game_audio.volumes[item.action]
+        self.text(left + 19, middle, item.label, 21)
+        self.text(right - 19, middle, f'{percent}%', 20, GOLD, 'right')
         start, end = item.track()
-        thumb = start + (end - start) * game_audio.volume / 100
-        self.rectangle((start, bottom + 16, end, bottom + 20), (86, 68, 66))
-        self.rectangle((start, bottom + 16, thumb, bottom + 20), GOLD)
-        self.rectangle((thumb - 3, bottom + 11, thumb + 3, bottom + 25), INK)
+        thumb = start + (end - start) * percent / 100
+        self.rectangle((start, middle - 2, end, middle + 2), (86, 68, 66))
+        if percent:
+            self.rectangle((start, middle - 2, thumb, middle + 2), GOLD)
+        self.rectangle((thumb - 3, middle - 8, thumb + 3, middle + 8), INK)
 
 
 class MenuInput:
@@ -131,13 +144,18 @@ class MenuInput:
                 return 'back'
             if key in (pico2d.SDLK_DOWN, pico2d.SDLK_UP, pico2d.SDLK_TAB):
                 self.selected = (self.selected + (-1 if key == pico2d.SDLK_UP else 1)) % len(items)
-            current = items[self.selected].action
-            if current == 'volume' and key in (pico2d.SDLK_LEFT, pico2d.SDLK_RIGHT):
-                game_audio.set_volume(game_audio.volume + (5 if key == pico2d.SDLK_RIGHT else -5))
-            elif current != 'volume' and key in (pico2d.SDLK_RETURN, pico2d.SDLK_KP_ENTER):
-                return current
+            current = items[self.selected]
+            if current.is_volume and key in (pico2d.SDLK_LEFT, pico2d.SDLK_RIGHT):
+                group = current.action
+                game_audio.set_volume(group, game_audio.volumes[group] + (5 if key == pico2d.SDLK_RIGHT else -5))
+                if group == 'ui':
+                    game_audio.play_effect('button')
+            elif not current.is_volume and key in (pico2d.SDLK_RETURN, pico2d.SDLK_KP_ENTER):
+                return current.action
 
         if event.type == pico2d.SDL_MOUSEBUTTONUP and event.button == pico2d.SDL_BUTTON_LEFT:
+            if self.dragging and items[self.selected].action == 'ui':
+                game_audio.play_effect('button')
             self.dragging = False
         if event.type in (pico2d.SDL_MOUSEMOTION, pico2d.SDL_MOUSEBUTTONDOWN):
             x, y = ui.point(event)
@@ -149,14 +167,16 @@ class MenuInput:
                     continue
                 self.selected = index
                 if event.type == pico2d.SDL_MOUSEBUTTONDOWN and event.button == pico2d.SDL_BUTTON_LEFT:
-                    if item.action != 'volume':
+                    if not item.is_volume:
                         return item.action
-                    self.dragging = True
-                    self.adjust_volume(item, x)
+                    start, end = item.track()
+                    if start - 8 <= x <= end + 8:
+                        self.dragging = True
+                        self.adjust_volume(item, x)
                 break
         return None
 
     @staticmethod
     def adjust_volume(item, x):
         start, end = item.track()
-        game_audio.set_volume(100 * (x - start) / (end - start))
+        game_audio.set_volume(item.action, 100 * (x - start) / (end - start))

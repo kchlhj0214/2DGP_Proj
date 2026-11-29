@@ -43,14 +43,17 @@ def main():
     width = int(viewport['window_width_px'] * scale)
     height = int(viewport['window_height_px'] * scale)
     pico2d.open_canvas(width, height, sync=True, full=False)
+    audio_settings = game_audio.settings_path()
     show_fps = canvas.print_fps
     try:
         # pico2d rewrites the window caption on every event poll to show its FPS.
         canvas.print_fps = lambda: None
         pico2d.SDL_SetWindowTitle(canvas.window, GAME_TITLE.encode('utf-8'))
+        game_audio.load_settings(audio_settings)
         game_audio.start()
         game_framework.run(play_mode if play_mode.test_path is not None else MAIN_MENU)
     finally:
+        game_audio.save_settings(audio_settings)
         game_audio.finish()
         canvas.print_fps = show_fps
         pico2d.close_canvas()
