@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git 개발 활동 보고서 · 2DGP_Proj</title>
+<style>
+  :root { color-scheme: light; color: #141d30; background: #eef2fc; font: 16px/1.5 system-ui, 'Malgun Gothic', sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: linear-gradient(125deg, #eaf0ff, #f7f8fc 65%); }
+  main { max-width: 74rem; margin: 0 auto; padding: clamp(1rem, 4vw, 3rem); }
+  header { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .8rem; margin-bottom: 1.35rem; }
+  h1 { font-size: clamp(1.75rem, 4vw, 2.7rem); line-height: 1.18; margin: .3rem 0 .55rem; letter-spacing: -.035em; }
+  h2 { font-size: 1.03rem; margin: 0 0 1rem; }
+  .eyebrow { margin: 0; color: #284bac; font-size: .72rem; font-weight: 800; letter-spacing: .13em; }
+  .context, footer { color: #52637c; font-size: .9rem; }
+  .context { margin: 0; }
+  button { border: 0; border-radius: .55rem; padding: .65rem 1rem; background: #e7eeff; color: #2449a7; font: inherit; font-weight: 700; cursor: pointer; }
+  dl { margin: 0; }
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .85rem; margin-bottom: .85rem; }
+  .metrics > div, .panel { background: #fff; border: 1px solid #e2e8f2; border-radius: 1rem; box-shadow: 0 .25rem .85rem #2340790a; }
+  .metrics > div { padding: 1.05rem 1.15rem; }
+  dt { color: #52637c; font-size: .77rem; font-weight: 650; }
+  dd { margin: .2rem 0 0; font-weight: 790; }
+  .metrics dd { font-size: clamp(1.08rem, 2.5vw, 1.65rem); }
+  .metrics dd small { color: #52637c; font-size: .77rem; margin-left: .15rem; }
+  .panels { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: .85rem; }
+  .panel { min-width: 0; padding: 1.15rem; }
+  .heading { display: flex; justify-content: space-between; gap: .65rem; align-items: baseline; }
+  .heading small { color: #52637c; font-size: .75rem; }
+  .scroll { overflow-x: auto; padding-top: .65rem; }
+  .chart { display: flex; position: relative; padding-right: .55rem; min-width: max(100%, calc(2.55rem + 28 * .95rem)); }
+  .ticks, .bars { margin: 0; padding: 0; list-style: none; }
+  .ticks { flex: 0 0 2rem; height: 18rem; display: flex; flex-direction: column; justify-content: space-between; color: #52637c; font-size: .7rem; }
+  .ticks li { line-height: 0; }
+  .ticks li::after { content: ''; position: absolute; left: 2rem; right: .55rem; height: 1px; background: #e5eaf3; }
+  .bars { display: flex; flex: 1; padding-bottom: 2rem; }
+  .day { height: 18rem; width: 0; flex: 1; position: relative; display: flex; align-items: end; justify-content: center; }
+  .bar { background: linear-gradient(#3058c7, #2097a6); width: 56%; height: var(--height); border-radius: .12rem .12rem 0 0; }
+  .day[data-count="0"] .bar { height: 1px; background: #b1c9d7; }
+  time { position: absolute; top: calc(100% + .6rem); left: 50%; transform: translateX(-50%); color: #52637c; font-size: .7rem; white-space: nowrap; }
+  .activity > div { background: #f6f8fb; border: 1px solid #e6eaf1; border-radius: .65rem; padding: .7rem .8rem; margin-bottom: .52rem; }
+  .activity > div:last-child { margin-bottom: 0; }
+  .activity small { display: block; margin-top: .15rem; font-size: .72rem; color: #52637c; }
+  .clear { color: #11714f; }
+  .flagged { color: #9c4418; }
+  footer p { margin: .55rem 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 760px) { .panels { grid-template-columns: 1fr; } .metrics { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media print { body, :root { background: white; } main { padding: 0; } button { display: none; } .panel { break-inside: avoid; } .bar { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+</style>
+<main>
+  <header>
+    <div>
+      <p class="eyebrow">GIT REPOSITORY AUDIT</p>
+      <h1>Git 개발 활동 보고서</h1>
+      <p class="context">2DGP_Proj · main · <code>bb58d5a</code></p>
+    </div>
+    <button type="button" onclick="window.print()">PDF / 인쇄</button>
+  </header>
+  <dl class="metrics">
+    <div><dt>첫 커밋</dt><dd>2026. 11. 3.</dd></div>
+    <div><dt>보고서 기준일</dt><dd>2026. 11. 30.</dd></div>
+    <div><dt>관찰 기간</dt><dd>28<small>일</small></dd></div>
+    <div><dt>전체 커밋</dt><dd>132<small>회</small></dd></div>
+  </dl>
+  <div class="panels">
+    <section class="panel">
+      <div class="heading"><h2>일별 커밋 추이</h2><small>0회 날짜 포함</small></div>
+      <div class="scroll" tabindex="0" aria-label="일별 커밋 그래프">
+        <div class="chart">
+          <ol class="ticks" aria-hidden="true"><li>32</li><li>24</li><li>16</li><li>8</li><li>0</li></ol>
+          <ol class="bars"><li class="day" data-date="2026-11-03" data-count="2"><span class="bar" style="--height:6.2500%" title="2026-11-03 · 2회"><span class="sr-only">2026-11-03 2회</span></span><time datetime="2026-11-03">11-03</time></li><li class="day" data-date="2026-11-04" data-count="0"><span class="bar" style="--height:0.0000%" title="2026-11-04 · 0회"><span class="sr-only">2026-11-04 0회</span></span></li><li class="day" data-date="2026-11-05" data-count="2"><span class="bar" style="--height:6.2500%" title="2026-11-05 · 2회"><span class="sr-only">2026-11-05 2회</span></span></li><li class="day" data-date="2026-11-06" data-count="0"><span class="bar" style="--height:0.0000%" title="2026-11-06 · 0회"><span class="sr-only">2026-11-06 0회</span></span></li><li class="day" data-date="2026-11-07" data-count="7"><span class="bar" style="--height:21.8750%" title="2026-11-07 · 7회"><span class="sr-only">2026-11-07 7회</span></span><time datetime="2026-11-07">11-07</time></li><li class="day" data-date="2026-11-08" data-count="13"><span class="bar" style="--height:40.6250%" title="2026-11-08 · 13회"><span class="sr-only">2026-11-08 13회</span></span></li><li class="day" data-date="2026-11-09" data-count="0"><span class="bar" style="--height:0.0000%" title="2026-11-09 · 0회"><span class="sr-only">2026-11-09 0회</span></span></li><li class="day" data-date="2026-11-10" data-count="0"><span class="bar" style="--height:0.0000%" title="2026-11-10 · 0회"><span class="sr-only">2026-11-10 0회</span></span></li><li class="day" data-date="2026-11-11" data-count="0"><span class="bar" style="--height:0.0000%" title="2026-11-11 · 0회"><span class="sr-only">2026-11-11 0회</span></span><time datetime="2026-11-11">11-11</time></li><li class="day" data-date="2026-11-12" data-count="11"><span class="bar" style="--height:34.3750%" title="2026-11-12 · 11회"><span class="sr-only">2026-11-12 11회</span></span></li><li class="day" data-date="2026-11-13" data-count="0"><span class="bar" style="--height:0.0000%" title="2026-11-13 · 0회"><span class="sr-only">2026-11-13 0회</span></span></li><li class="day" data-date="2026-11-14" data-count="7"><span class="bar" style="--height:21.8750%" title="2026-11-14 · 7회"><span class="sr-only">2026-11-14 7회</span></span></li><li class="day" data-date="2026-11-15" data-count="5"><span class="bar" style="--height:15.6250%" title="2026-11-15 · 5회"><span class="sr-only">2026-11-15 5회</span></span><time datetime="2026-11-15">11-15</time></li><li class="day" data-date="2026-11-16" data-count="0"><span class="bar" style="--height:0.0000%" title="2026-11-16 · 0회"><span class="sr-only">2026-11-16 0회</span></span></li><li class="day" data-date="2026-11-17" data-count="2"><span class="bar" style="--height:6.2500%" title="2026-11-17 · 2회"><span class="sr-only">2026-11-17 2회</span></span></li><li class="day" data-date="2026-11-18" data-count="0"><span class="bar" style="--height:0.0000%" title="2026-11-18 · 0회"><span class="sr-only">2026-11-18 0회</span></span></li><li class="day" data-date="2026-11-19" data-count="21"><span class="bar" style="--height:65.6250%" title="2026-11-19 · 21회"><span class="sr-only">2026-11-19 21회</span></span><time datetime="2026-11-19">11-19</time></li><li class="day" data-date="2026-11-20" data-count="0"><span class="bar" style="--height:0.0000%" title="2026-11-20 · 0회"><span class="sr-only">2026-11-20 0회</span></span></li><li class="day" data-date="2026-11-21" data-count="29"><span class="bar" style="--height:90.6250%" title="2026-11-21 · 29회"><span class="sr-only">2026-11-21 29회</span></span></li><li class="day" data-date="2026-11-22" data-count="14"><span class="bar" style="--height:43.7500%" title="2026-11-22 · 14회"><span class="sr-only">2026-11-22 14회</span></span></li><li class="day" data-date="2026-11-23" data-count="0"><span class="bar" style="--height:0.0000%" title="2026-11-23 · 0회"><span class="sr-only">2026-11-23 0회</span></span><time datetime="2026-11-23">11-23</time></li><li class="day" data-date="2026-11-24" data-count="0"><span class="bar" style="--height:0.0000%" title="2026-11-24 · 0회"><span class="sr-only">2026-11-24 0회</span></span></li><li class="day" data-date="2026-11-25" data-count="0"><span class="bar" style="--height:0.0000%" title="2026-11-25 · 0회"><span class="sr-only">2026-11-25 0회</span></span></li><li class="day" data-date="2026-11-26" data-count="11"><span class="bar" style="--height:34.3750%" title="2026-11-26 · 11회"><span class="sr-only">2026-11-26 11회</span></span></li><li class="day" data-date="2026-11-27" data-count="0"><span class="bar" style="--height:0.0000%" title="2026-11-27 · 0회"><span class="sr-only">2026-11-27 0회</span></span><time datetime="2026-11-27">11-27</time></li><li class="day" data-date="2026-11-28" data-count="4"><span class="bar" style="--height:12.5000%" title="2026-11-28 · 4회"><span class="sr-only">2026-11-28 4회</span></span></li><li class="day" data-date="2026-11-29" data-count="4"><span class="bar" style="--height:12.5000%" title="2026-11-29 · 4회"><span class="sr-only">2026-11-29 4회</span></span></li><li class="day" data-date="2026-11-30" data-count="0"><span class="bar" style="--height:0.0000%" title="2026-11-30 · 0회"><span class="sr-only">2026-11-30 0회</span></span><time datetime="2026-11-30">11-30</time></li></ol>
+        </div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>활동 요약</h2>
+      <dl class="activity">
+        <div><dt>가장 활발한 날</dt><dd>2026-11-21 · 29회</dd></div>
+        <div><dt>활동일</dt><dd>14일 (50.0%)</dd><small>전체 관찰 기간 대비</small></div>
+        <div><dt>하루 / 활동일 평균</dt><dd>4.71 / 9.43회</dd></div>
+        <div><dt>시각 이상 신호</dt><dd class="clear">0건</dd><small>기준일 이후 작성·반영 또는 두 시각이 24시간 이상 차이 나는 커밋</small></div>
+      </dl>
+    </section>
+  </div>
+  <footer>
+    <p>한국시간 기준 작성일로 집계했습니다. 병합 커밋과 관찰 기간의 양 끝 날짜를 포함합니다.</p>
+    
+  </footer>
+</main>
+</html>
