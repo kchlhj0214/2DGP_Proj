@@ -188,7 +188,10 @@ def shield_beam(tick_interval, rng):
         pitch = 103 + 280 * exp(-time / .06)
         phase += tau * pitch / RATE
         hum = sin(phase) + .31 * sin(2.02 * phase) + .26 * sin(3.18 * phase)
-        result[index] = .37 * sweep + .31 * hum * envelope(time, .018, .12) + .50 * plasma[index]
+        # Add vibration to the low layer while the main laser sweep stays steady.
+        vibration = sin(.68 * phase) * (.78 + .22 * cos(tau * 22 * time))
+        body = (.31 * hum + .085 * vibration) * envelope(time, .018, .12)
+        result[index] = .37 * sweep + body + .50 * plasma[index]
     return result
 
 
@@ -321,7 +324,7 @@ def build(output, preview=None):
         ('parry', parry(Random(29783)), .96, .024),
         ('player_hit', player_hit(rng), .73, .055),
         ('boss_hit', stone_impact(.39, rng, 56, 1.34), .74, .052),
-        ('beam', shield_beam(combat['beam_tick_s'], rng), .74, .10),
+        ('beam', shield_beam(combat['beam_tick_s'], rng), .84, .10),
         ('ranged_cast', magic_cast(rng), .53, .064),
         ('boss_spawn', boss_roar(rng), .79, .17),
         ('boss_charge', charge(rush['length_m'] / rush['speed_mps'], rng), .77, .079),
