@@ -5,11 +5,33 @@ from unittest.mock import patch
 
 from test_combat import actor
 
+import main
 from combat_data import QUESTS, STAGES
 from quests import QuestRecords, QuestRun
 
 
 class QuestTests(TestCase):
+    def test_reset_command_only_clears_achievements_without_starting_game(self):
+        with TemporaryDirectory() as directory:
+            audio_settings = Path(directory) / 'audio.json'
+            audio_settings.write_text('{"music": 35}', encoding='utf-8')
+            achievements = audio_settings.with_name('achievements.json')
+            records = QuestRecords()
+            records.load(achievements)
+            records.unlock('multi_parry')
+            self.assertTrue(achievements.is_file())
+
+            with patch('main.game_audio.settings_path', return_value=audio_settings), \
+                 patch('main.main') as start_game, patch('builtins.print'):
+                main.cli(['--reset-achievements'])
+                main.cli(['--reset-achievements'])
+                start_game.assert_not_called()
+
+            records.load(achievements)
+            self.assertFalse(records.has('multi_parry'))
+            self.assertFalse(achievements.exists())
+            self.assertEqual(audio_settings.read_text(encoding='utf-8'), '{"music": 35}')
+
     def test_combo_counts_the_action_at_window_close_but_multi_parry_counts_immediately(self):
         player, enemy = actor()
         combat = player.combat
