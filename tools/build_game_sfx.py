@@ -178,9 +178,9 @@ def player_hit(rng):
 
 
 def shield_beam(tick_interval, rng):
-    seconds = .90 * tick_interval
-    result = swept_tone(seconds, 1880, 285, .071, .009, .060)
-    plasma = noise(seconds, rng, 200, 6500, .13, .018, sweep=.65)
+    seconds = .98 * tick_interval
+    result = swept_tone(seconds, 1880, 285, .081, .009, .060)
+    plasma = noise(seconds, rng, 200, 6500, .155, .018, sweep=.65)
     phase = 0.0
     # The original laser's falling pitch and harmonics play once under a decaying envelope.
     for index, sweep in enumerate(result):
@@ -190,7 +190,7 @@ def shield_beam(tick_interval, rng):
         hum = sin(phase) + .31 * sin(2.02 * phase) + .26 * sin(3.18 * phase)
         # Add vibration to the low layer while the main laser sweep stays steady.
         vibration = sin(.68 * phase) * (.78 + .22 * cos(tau * 22 * time))
-        body = (.31 * hum + .085 * vibration) * envelope(time, .018, .12)
+        body = (.31 * hum + .085 * vibration) * envelope(time, .018, .155)
         result[index] = .37 * sweep + body + .50 * plasma[index]
     return result
 

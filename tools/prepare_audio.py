@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RATE = 44_100
 EXTENSIONS = ('.wav', '.ogg', '.mp3')
 MUSIC = ('menu_music', 'wave_music', 'boss_music', 'victory_music')
-BEAM_PULSE_DURATION = .90 * json.loads((ROOT / 'data/combat.json').read_text())['systems'][0]['beam_tick_s']
+BEAM_PULSE_DURATION = .98 * json.loads((ROOT / 'data/combat.json').read_text())['systems'][0]['beam_tick_s']
 GATE_DURATION = json.loads((ROOT / 'data/waves.json').read_text())['settings'][0]['gate_lift_s']
 TRIMS = {'enemy_hit': (1.7, 2.6), 'beam': (0, BEAM_PULSE_DURATION), 'boss_recoil': (0, .32),
          'boss_recoil_armour': (0, .32), 'gate': (0, GATE_DURATION), 'footstep': (0, .24),
