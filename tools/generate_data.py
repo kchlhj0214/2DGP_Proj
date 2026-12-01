@@ -120,7 +120,7 @@ def validate_presentation(data):
         'sprites': {'atlas', 'asset_dir', 'body_height_px', 'projectile_art'},
         'impact': {'sound', 'volume', 'hitstop_s', 'flash_s', 'player_flash_phase_s', 'number_s', 'rise_m',
                    'shake_s', 'shake_m', 'max_shake_m'},
-        'parry': {'push_height_ratio', 'push_s', 'raise_s', 'return_s', 'success_hold_s'},
+        'parry': {'push_height_ratio', 'push_s', 'raise_s', 'return_s', 'success_hold_s', 'notice_s'},
         'beam': {'taper_width_ratio'},
         'victory': {'fall_speed', 'landing_hold_s', 'hero_zoom', 'zoom_s'},
     }

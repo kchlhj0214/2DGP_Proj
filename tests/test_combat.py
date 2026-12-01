@@ -177,9 +177,9 @@ class CombatTests(unittest.TestCase):
                 direction = combat.aim + offset * pi / 180
                 enemy.x = player.x + 2 * cos(direction)
                 enemy.y = player.y + 2 * sin(direction)
-                with patch('defense.draw_sector') as sector, patch.object(player, 'sprites') as sprites:
+                with patch.object(player, 'sprites') as sprites:
                     player.draw()
-                    self.assertEqual(sector.call_args.args[2:5:2], (combat.aim, pi))
+                    self.assertEqual(combat.guard_arc(), pi)
                     self.assertEqual(sprites.draw.call_args.args[:2], ('hero', 'guard_walk_front'))
                     self.assertEqual(sprites.draw.call_args.args[4], combat.aim)
                 self.assertEqual(combat.receive('walking', enemy, 10, 10), expected)

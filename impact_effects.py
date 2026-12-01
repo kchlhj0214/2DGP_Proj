@@ -1,5 +1,6 @@
 """Hit feedback advances on presentation time, even while gameplay is stopped."""
 
+from ctypes import byref, c_int
 from dataclasses import dataclass
 from math import cos, sin, tau
 from pathlib import Path
@@ -19,6 +20,13 @@ class DamageNumber:
     player_hit: bool
 
 
+@dataclass(frozen=True)
+class ParryNotice:
+    owner: object
+    born: float
+    success: bool
+
+
 class ImpactEffects:
     def __init__(self, camera, load_media=False):
         self.camera = camera
@@ -27,10 +35,13 @@ class ImpactEffects:
         self.flashes = {}
         self.player_flash_at = None
         self.numbers = []
+        self.parry_notice = None
+        self.parry_notice_s = VISUALS['parry']['notice_s']
+        self.font_size = max(15, round(camera.height_px * .027))
         self.font = self.sound = None
         if load_media:
             font = Path(pico2d.__file__).parent / 'data' / 'ConsolaMalgun.ttf'
-            self.font = pico2d.load_font(str(font), max(15, round(camera.height_px * .027)))
+            self.font = pico2d.load_font(str(font), self.font_size)
             try:
                 self.sound = pico2d.load_wav(str(Path(__file__).resolve().parent / self.config['sound']))
             except IOError:
@@ -75,11 +86,16 @@ class ImpactEffects:
         if not game_audio.play_effect('beam') and self.sound:
             self.sound.play()
 
+    def show_parry(self, owner, *, success):
+        self.parry_notice = ParryNotice(owner, self.time, success)
+
     def update(self, seconds):
         self.time += seconds
         self.flashes = {owner: until for owner, until in self.flashes.items() if until > self.time}
         self.numbers = [number for number in self.numbers
                         if self.time - number.born < self.config['number_s']]
+        if self.parry_notice and self.time - self.parry_notice.born >= self.parry_notice_s:
+            self.parry_notice = None
         age = self.time - self.shake_start
         fade = max(0.0, 1 - age / self.config['shake_s'])
         strength = self.shake_m * self.camera.pixels_per_meter * fade * fade
@@ -99,3 +115,32 @@ class ImpactEffects:
                 self.font.draw(x + dx, y + dy, text, (40, 22, 22))
             color = (255, 155, 120) if number.player_hit else (255, 237, 171)
             self.font.draw(x, y, text, color)
+        if self.parry_notice:
+            self.draw_parry_notice()
+
+    def draw_parry_notice(self):
+        notice = self.parry_notice
+        owner = notice.owner
+        progress = (self.time - notice.born) / self.parry_notice_s
+        x, y = self.camera.to_screen(owner.x, owner.y + owner.height)
+        size = self.font_size
+        y = max(y + size * 1.4, self.camera.height_px / 2 + 4.5 * size)
+        if notice.success:
+            text, ink, trim = '받아쳤다!', (255, 229, 164), (197, 139, 68)
+            y += size * .8 * (1 - (1 - progress) ** 3)
+        else:
+            text, ink, trim = '타이밍을 놓쳤다', (241, 179, 153), (150, 80, 76)
+            y -= size * .35 * progress
+
+        width = c_int()
+        pico2d.TTF_SizeUTF8(self.font.font, text.encode('utf-8'), byref(width), None)
+        left, right = round(x - width.value / 2 - size), round(x + width.value / 2 + size)
+        half_height = round(size * .74)
+        bottom, top = round(y) - half_height, round(y) + half_height
+        pico2d.draw_rectangle(left + 2, bottom - 3, right + 2, top - 3, 11, 9, 13, filled=True)
+        pico2d.draw_rectangle(left, bottom, right, top, 29, 24, 28, filled=True)
+        pico2d.draw_rectangle(left, bottom, right, top, *trim)
+        for edge, inward in ((left, 1), (right, -1)):
+            for offset in (-1, 0, 1):
+                pico2d.draw_line(edge + inward, y + offset * 4, edge + inward * 6, y, *trim)
+        self.font.draw(x - width.value / 2, y, text, ink)

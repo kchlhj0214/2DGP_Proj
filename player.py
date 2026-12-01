@@ -121,7 +121,6 @@ class Player:
         self.combat.update_beam(dt)
 
     def draw(self):
-        self.combat.draw()
         if not self.sprites:
             return
         flash = self.effects and self.effects.player_flash_color()

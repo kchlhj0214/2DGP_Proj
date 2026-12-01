@@ -65,10 +65,6 @@ def sector_points(x, y, angle, radius, spread):
     return points
 
 
-def draw_sector(x, y, angle, radius, spread, camera, color):
-    draw_polygon(sector_points(x, y, angle, radius, spread), camera, color)
-
-
 def circle_points(x, y, radius):
     return [(x + cos(i * pi / 24) * radius, y + sin(i * pi / 24) * radius) for i in range(48)]
 

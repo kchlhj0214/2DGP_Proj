@@ -46,32 +46,71 @@ class PresentationTests(TestCase):
             play_mode.finish()
             pico2d.close_canvas()
 
-    def test_parry_arc_stays_visible_at_the_edge_during_the_wave_overview(self):
+    def test_player_defense_draws_no_range_overlay(self):
         pico2d.open_canvas(640, 360)
         try:
             play_mode.init()
             player = play_mode.player
-            camera = player.camera
-            camera.zoom = play_mode.waves.camera_zoom()
-            player.combat.aim = pi / 2
-            player.combat.right_down()
-            player.combat.advance(.11)
-            radius = player.combat.settings['parry_radius_m']
-            x, y = camera.to_screen(player.x, player.y + radius)
-            x, y = round(x), round(camera.height_px - 1 - y)
-
-            def arc_pixels():
-                pico2d.clear_canvas()
+            combat = player.combat
+            enemy = MeleeEnemy('test', ENEMIES['melee'], player.x + 2, player.y, player)
+            pico2d.clear_canvas()
+            empty = read_canvas(640, 360)
+            with patch.object(player, 'sprites'):
+                combat.right_down()
                 player.draw()
-                raw = read_canvas(640, 360)
-                offsets = [(row * 640 + col) * 4 for row in range(y - 2, y + 3)
-                           for col in range(x - 2, x + 3)]
-                return {raw[offset:offset + 3] for offset in offsets}
+                self.assertEqual(read_canvas(640, 360), empty)
 
-            self.assertIn(bytes((111, 255, 169)), arc_pixels())
-            player.combat.advance(player.combat.window - .11)
-            self.assertIn(bytes((239, 166, 76)), arc_pixels())
-            self.assertNotIn(bytes((111, 255, 169)), arc_pixels())
+                self.assertEqual(combat.receive(1, enemy, 10, 10), 'parry')
+                player.draw()
+                self.assertEqual(read_canvas(640, 360), empty)
+
+                combat.advance(combat.window)
+                player.draw()
+                self.assertEqual(read_canvas(640, 360), empty)
+
+                combat.advance(combat.settings['input_lock_s'])
+                player.draw()
+                self.assertEqual(read_canvas(640, 360), empty)
+        finally:
+            play_mode.finish()
+            pico2d.close_canvas()
+
+    def test_parry_notice_reports_the_outcome_once_and_expires(self):
+        pico2d.open_canvas(640, 360)
+        try:
+            play_mode.init()
+            player = play_mode.player
+            combat, effects = player.combat, player.effects
+            enemy = MeleeEnemy('test', ENEMIES['melee'], player.x + 2, player.y, player)
+            combat.right_down()
+            self.assertIsNone(effects.parry_notice)
+
+            self.assertEqual(combat.receive(1, enemy, 10, 10), 'parry')
+            success = effects.parry_notice
+            effects.update(.05)
+            self.assertEqual(combat.receive(2, enemy, 10, 10), 'parry')
+            self.assertIs(effects.parry_notice, success)
+            with patch.object(effects.font, 'draw', wraps=effects.font.draw) as text:
+                effects.draw()
+                self.assertEqual(text.call_args.args[2], '받아쳤다!')
+
+            effects.update(effects.parry_notice_s)
+            combat.right_up()
+            combat.advance(combat.settings['input_lock_s'])
+            self.assertIsNone(effects.parry_notice)
+            combat.right_down()
+            combat.advance(combat.window - .01)
+            self.assertIsNone(effects.parry_notice)
+            combat.advance(.02)
+            miss = effects.parry_notice
+            combat.advance(.05)
+            self.assertIs(effects.parry_notice, miss)
+            with patch.object(effects.font, 'draw', wraps=effects.font.draw) as text:
+                effects.draw()
+                self.assertEqual(text.call_args.args[2], '타이밍을 놓쳤다')
+
+            effects.update(effects.parry_notice_s + .01)
+            self.assertIsNone(effects.parry_notice)
         finally:
             play_mode.finish()
             pico2d.close_canvas()

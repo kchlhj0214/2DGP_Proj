@@ -5,7 +5,7 @@ from math import atan2, cos, hypot, pi, radians
 import game_audio
 from beam import Beam
 from combat_data import STAGES, SYSTEMS
-from geometry import draw_sector, sector_points
+from geometry import sector_points
 from presentation_data import VISUALS
 
 
@@ -113,6 +113,8 @@ class PlayerCombat:
                     self.quests.close_parry(self.success)
                 if not self.success:
                     self.feedback('miss')
+                    if self.owner.effects:
+                        self.owner.effects.show_parry(self.owner, success=False)
             if elapsed + 1e-9 >= self.settings['input_lock_s']:
                 self.state = 'guard' if self.right_held else 'free'
 
@@ -172,6 +174,8 @@ class PlayerCombat:
             self.parry_hit_at = self.time - self.started
             self.push_parried_enemies()
             game_audio.play_effect('parry')
+            if self.owner.effects:
+                self.owner.effects.show_parry(self.owner, success=True)
         self.success = True
         if not self.stunned_one and getattr(source, 'can_be_stunned', True):
             source.stun(self.settings['stun_s'])
@@ -224,19 +228,3 @@ class PlayerCombat:
             game_audio.stop_effect('beam')
             game_audio.stop_effect('boss_charge')
             game_audio.play_effect('defeat')
-
-    def draw(self):
-        raising = self.position_lock_remaining() > 1e-9
-        if self.state == 'guard' or raising:
-            color = (101, 185, 248) if self.state == 'guard' else (239, 166, 76)
-            if self.parry_active():
-                color = (111, 255, 169)
-            if raising:
-                radius = self.settings['parry_radius_m']
-            else:
-                radius = self.owner.height * .65 if self.walking_guard() else 1.5
-            draw_sector(self.owner.x, self.owner.y, self.aim, radius,
-                        self.guard_arc(), self.owner.camera, color)
-        if self.time < self.success_invuln_until:
-            draw_sector(self.owner.x, self.owner.y, 0, 1.2, 2 * pi,
-                        self.owner.camera, (168, 249, 187))
