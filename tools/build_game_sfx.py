@@ -178,12 +178,17 @@ def player_hit(rng):
 
 
 def shield_beam(tick_interval, rng):
-    # One attack and a ringing tail, with a short gap before the next damage tick.
     seconds = .90 * tick_interval
-    result = resonance(seconds, ((423, .33, .125), (864, .37, .104), (1321, .28, .079),
-                                   (1927, .20, .053), (2763, .12, .035), (3653, .07, .021)))
-    mix(result, swept_tone(min(.07, seconds), 1990, 1090, .016, .002, .016), .23)
-    mix(result, noise(min(.07, seconds), rng, 700, 5700, .012, .001), .43)
+    result = swept_tone(seconds, 1880, 285, .071, .009, .060)
+    plasma = noise(seconds, rng, 200, 6500, .13, .018, sweep=.65)
+    phase = 0.0
+    # The original laser's falling pitch and harmonics play once under a decaying envelope.
+    for index, sweep in enumerate(result):
+        time = index / RATE
+        pitch = 103 + 280 * exp(-time / .06)
+        phase += tau * pitch / RATE
+        hum = sin(phase) + .31 * sin(2.02 * phase) + .26 * sin(3.18 * phase)
+        result[index] = .37 * sweep + .31 * hum * envelope(time, .018, .12) + .50 * plasma[index]
     return result
 
 

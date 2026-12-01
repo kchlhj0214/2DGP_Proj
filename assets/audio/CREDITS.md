@@ -1,6 +1,6 @@
 sci-fi-sounds/laserLarge_000.ogg ("Laser large 1 (medium length, medium)", title by Patch) by Kenney (Kenney, https://kenney.nl/assets/sci-fi-sounds), licensed CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). Changed by Patch: credit added to the Ogg comments (not re-encoded).
 
-Shield Attack used this clip for `beam-pulse.wav`. The synthesized `beam.wav` rings once per damage tick and fades before the next tick.
+Shield Attack used this clip for `beam-pulse.wav`. The synthesized `beam.wav` uses the original laser's falling pitch as a short pulse that fades before the next damage tick.
 
 ## Included sounds
 
