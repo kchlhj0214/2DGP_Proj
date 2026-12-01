@@ -162,10 +162,10 @@ def guard(rng):
 
 def parry(rng):
     # The low body and metal edge start together and decay from a single contact.
-    result = resonance(.18, ((147, .38, .025), (231, .45, .022), (349, .39, .018),
-                             (587, .34, .017), (929, .22, .013), (1517, .14, .008)))
-    mix(result, noise(.16, rng, 63, 680, .023, .0012), 2.25)
-    mix(result, noise(.065, rng, 350, 5500, .007, .0005), 1.42)
+    result = resonance(.18, ((134, .38, .025), (210, .45, .022), (318, .39, .018),
+                             (534, .34, .017), (845, .22, .013), (1380, .14, .008)))
+    mix(result, noise(.16, rng, 57, 620, .023, .0012), 2.25)
+    mix(result, noise(.065, rng, 320, 5000, .007, .0005), 1.42)
     return result
 
 
@@ -320,7 +320,7 @@ def build(output, preview=None):
     clips = (
         ('sword', swipe(.28, rng, False), .52, .024),
         ('guard', guard(rng), .58, .032),
-        ('parry', parry(Random(29783)), .81, .024),
+        ('parry', parry(Random(29783)), .96, .024),
         ('player_hit', player_hit(rng), .73, .055),
         ('boss_hit', stone_impact(.39, rng, 56, 1.34), .74, .052),
         ('beam', shield_beam(combat['beam_duration_s'], combat['beam_tick_s'], rng), .50, .18),
