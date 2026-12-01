@@ -30,6 +30,7 @@ waves = None
 test_path = autopilot = None
 pause_menu = None
 victory = None
+run_time = 0.0
 
 
 def init():
@@ -90,30 +91,34 @@ def handle_events():
                 init()
                 break
             if waves.handle_key(event.key):
+                if victory is not None:
+                    victory.close()
                 victory = None
                 break
         if paused:
             action = pause_menu.handle(event)
-            if action == 'continue':
-                paused = False
-                resume()
-                game_audio.play_effect('button')
-                break
-            if action == 'restart':
-                init()
-                game_audio.play_effect('button')
-                break
-            if action == 'menu':
-                from main_menu import MAIN_MENU
-                game_framework.change_mode(MAIN_MENU)
-                game_audio.play_effect('button')
-                break
-        elif not waves.won:
-            player.handle_event(event)
+        elif victory and victory.result:
+            action = victory.result.handle(event)
+        else:
+            if not waves.won:
+                player.handle_event(event)
+            continue
+        if action == 'continue':
+            paused = False
+            resume()
+        elif action == 'restart':
+            init()
+        elif action == 'menu':
+            from main_menu import MAIN_MENU
+            game_framework.change_mode(MAIN_MENU)
+        else:
+            continue
+        game_audio.play_effect('button')
+        break
 
 
 def update():
-    global victory
+    global victory, run_time
     if focused and not paused:
         # 실제 경과 시간을 버리지 않고 작게 나눠 회전 칼의 충돌 누락을 방지한다.
         elapsed = game_framework.frame_time
@@ -121,7 +126,7 @@ def update():
         effects = player.effects
         if waves.won and victory is None:
             waves.resolve_step()
-            victory = VictorySequence(player, waves.boss)
+            victory = VictorySequence(player, waves.boss, run_time)
 
         def battle_over():
             return waves.won
@@ -131,6 +136,8 @@ def update():
                 stop = effects.stopped_for
                 if stop > 1e-10:
                     frozen = min(remaining, stop)
+                    if victory is None and player.combat.hp > 0:
+                        run_time += frozen
                     effects.update(frozen)
                     remaining -= frozen
                     continue
@@ -142,6 +149,8 @@ def update():
                 deadline = waves.remaining_s
                 if deadline is not None and player.combat.hp > 0:
                     step = min(step, deadline)
+                if player.combat.hp > 0:
+                    run_time += step
                 game_framework.frame_time = step
                 effects.update(step)
                 game_world.update(battle_over)
@@ -151,7 +160,7 @@ def update():
                         game_world.remove_object(projectile)
                 waves.resolve_step()
                 if waves.won:
-                    victory = VictorySequence(player, waves.boss)
+                    victory = VictorySequence(player, waves.boss, run_time)
                 remaining -= step
         finally:
             game_framework.frame_time = elapsed
@@ -165,8 +174,11 @@ def render():
     camera.zoom = victory.camera_zoom() if victory else waves.camera_zoom()
     pico2d.draw_rectangle(0, 0, camera.width_px, camera.height_px,
                           15, 21, 29, filled=True)
-    game_world.render(draw_ground_effects)
+    foreground = player if victory and victory.roaring else None
+    game_world.render(draw_ground_effects, foreground)
     player.effects.draw()
+    if victory and victory.result:
+        victory.result.draw()
     if paused and pause_menu:
         pause_menu.draw()
     pico2d.update_canvas()
@@ -194,6 +206,7 @@ def resume():
 
 def finish():
     global player, arena, camera, enemies, projectiles, waves, autopilot, pause_menu, paused, victory
+    global run_time
     game_world.clear()
     if pause_menu:
         pause_menu.ui.close()
@@ -208,4 +221,7 @@ def finish():
     waves = None
     autopilot = None
     paused = False
+    if victory is not None:
+        victory.close()
     victory = None
+    run_time = 0.0

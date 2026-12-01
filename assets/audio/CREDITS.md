@@ -8,7 +8,7 @@ Shield Attack slows and fades the tail before the next pulse. Each of the three 
 | --- | --- |
 | `enemy_hit.wav` | [bones.mp3](https://freesound.org/people/Kneeling/sounds/473526/) by Kneeling, CC0 1.0. Cut to 1.70–2.60 s. |
 | `boss_fall.wav` | [Body - Fall, heavy dangerous](https://freesound.org/people/Vrymaa/sounds/734629/) by Vrymaa, CC0 1.0. Cut to the first impact. |
-| `hero_roar.wav` | [Male Yelling out a War Cry 4 (without reverb)](https://freesound.org/people/WelvynZPorterSamples/sounds/621335/) by WelvynZPorterSamples, CC0 1.0. Shortened and faded. |
+| `hero_roar.wav` | [Male Yelling out a War Cry 4 (without reverb)](https://freesound.org/people/WelvynZPorterSamples/sounds/621335/) by WelvynZPorterSamples, CC0 1.0. Cut to 0.74–3.74 s, amplified and faded. |
 
 ## Included music
 

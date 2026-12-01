@@ -18,6 +18,8 @@ class CombatHUD:
 
     def draw(self):
         mode = self.mode
+        if mode.waves.won:
+            return
         combat, camera = mode.player.combat, mode.camera
         top = camera.height_px - 32
         pico2d.draw_rectangle(12, top - 143, 360, top + 20, 13, 20, 29, filled=True)
@@ -36,7 +38,7 @@ class CombatHUD:
                 pico2d.draw_rectangle(x, top - 66, x + 67 * ratio, top - 55, 85, 190, 240, filled=True)
         states = {'free': '이동', 'raising': '방패 들기', 'guard': '기본 방어', 'beam': '광선', 'dead': '사망'}
         remaining = sum(enemy.hp > 0 for enemy in mode.enemies)
-        state = '전투 종료' if mode.waves.won else states[combat.state]
+        state = states[combat.state]
         self.font.draw(24, top - 94, f'{state}  |  남은 적 {remaining}', (225, 234, 244))
         selections = {'all': '혼합', 'melee': '근접만', 'ranged': '원거리만'}
         single = {'none': '적 없음', 'melee': '근접 1마리', 'ranged': '원거리 1마리'}
@@ -58,14 +60,11 @@ class CombatHUD:
             pico2d.draw_rectangle(bar_left + 5, 80, bar_right - 5, 88, 81, 32, 37, filled=True)
             pico2d.draw_rectangle(bar_left + 5, 80, bar_left + 5 + 300 * boss.hp / boss.data['hp'],
                                   88, 204, 68, 67, filled=True)
-        if not mode.waves.won and combat.time < combat.message_until:
+        if combat.time < combat.message_until:
             self.font.draw(x - 35, y + 58, combat.message, (248, 228, 142))
         if mode.paused:
             return
-        if mode.waves.won:
-            if mode.victory and mode.victory.done:
-                self.font.draw(x - 103, y + 96, '보스 처치 · R로 재시작', (224, 246, 157))
-        elif combat.hp <= 0:
+        if combat.hp <= 0:
             self.font.draw(x - 98, y + 96, '쓰러졌습니다 · R로 재시작', (255, 172, 163))
         elif mode.waves.single_mode is not None and remaining == 0:
             self.font.draw(x - 118, y + 96, 'Q로 단일 적 테스트 모드 전환', (171, 247, 195))

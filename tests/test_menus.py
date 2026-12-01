@@ -11,6 +11,7 @@ import game_audio
 import game_framework
 import play_mode
 from main_menu import MAIN_MENU
+from orc_boss import BOSS
 
 
 class MenuTests(unittest.TestCase):
@@ -127,6 +128,32 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(play_mode.waves.elapsed, 0)
         self.assertFalse(play_mode.paused)
         self.assertEqual(game_audio.volumes, {'music': 20, 'effects': 75, 'ui': 45})
+
+    def test_clear_result_shows_active_time_and_returns_to_the_lobby(self):
+        for activate in (lambda: self.mouse(528, 49), lambda: self.press(pico2d.SDLK_RETURN)):
+            self.press(pico2d.SDLK_RETURN)
+            play_mode.waves.load(4)
+            game_framework.frame_time = BOSS['arrival_s'] + .2
+            play_mode.update()
+            active_time = play_mode.run_time
+            self.press(pico2d.SDLK_ESCAPE)
+            game_framework.frame_time = 5
+            play_mode.update()
+            self.assertEqual(play_mode.run_time, active_time)
+            self.press(pico2d.SDLK_ESCAPE)
+
+            play_mode.waves.boss.hp = 0
+            game_framework.frame_time = 0
+            play_mode.update()
+            victory = play_mode.victory
+            game_framework.frame_time = victory.music_at
+            play_mode.update()
+            self.assertEqual(victory.clear_time, active_time)
+            self.assertEqual(victory.result.time_label, f'00:{active_time:05.2f}')
+            play_mode.render()
+            activate()
+            self.assertIs(game_framework.stack[-1], MAIN_MENU)
+            self.assertIsNone(play_mode.victory)
 
     def test_pause_settings_route_the_ui_sample_independently_from_gameplay(self):
         self.press(pico2d.SDLK_RETURN)

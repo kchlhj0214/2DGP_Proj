@@ -240,6 +240,7 @@ class BossTests(TestCase):
             player.combat.aim, player.combat.energy = 0, 40
             player.pressed_keys.add(pico2d.SDLK_d)
             position = player.x, player.y
+            clear_time = play_mode.run_time
             audio = Mock()
             with patch.object(game_audio, 'play_effect', audio.effect), \
                  patch.object(game_audio, 'play_music', audio.music):
@@ -252,6 +253,9 @@ class BossTests(TestCase):
                 self.assertFalse(waves.projectiles)
                 self.assertFalse(player.pressed_keys)
                 self.assertFalse(victory.landed)
+                self.assertEqual(victory.clear_time, clear_time)
+                self.assertAlmostEqual(victory.music_at - victory.roar_at, 3.0)
+                overview = victory.camera_zoom()
 
                 step(victory.landing_at - victory.elapsed + .01)
                 collapse = CLIPS['boss', 'collapse']
@@ -260,12 +264,18 @@ class BossTests(TestCase):
                 step(victory.roar_at - victory.elapsed + .1)
                 self.assertEqual(player.visual_motion, 'roar')
                 self.assertEqual(player.visual_angle, -pi / 2)
+                self.assertGreater(victory.camera_zoom(), overview)
+                self.assertIsNone(victory.result)
                 play_mode.render()
                 self.assertIn(('hero', 'roar', False), player.sprites.clips)
 
                 step(victory.music_at - victory.elapsed + .01)
                 step(3.0)
                 self.assertTrue(victory.done)
+                self.assertIsNotNone(victory.result)
+                self.assertEqual(play_mode.run_time, clear_time)
+                self.assertGreater(victory.camera_zoom(), 1)
+                self.assertEqual(player.camera.to_screen(*position), (320, 180))
                 self.assertEqual(player.visual_motion, 'idle')
                 self.assertEqual((player.x, player.y), position)
                 self.assertEqual(boss.death_age, victory.collapse)

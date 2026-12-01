@@ -2503,10 +2503,12 @@
     {
       "actor": "hero",
       "action": "roar",
-      "frames": 7,
+      "frames": 24,
       "loop": false,
       "file": "hero-roar.png",
-      "fps": 8
+      "fps": 8,
+      "columns": 8,
+      "front_only": true
     }
   ]
 }

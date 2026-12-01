@@ -20,7 +20,7 @@ BEAM_DURATION = json.loads((ROOT / 'data/combat.json').read_text())['systems'][0
 GATE_DURATION = json.loads((ROOT / 'data/waves.json').read_text())['settings'][0]['gate_lift_s']
 TRIMS = {'enemy_hit': (1.7, 2.6), 'beam': (0, BEAM_DURATION), 'boss_recoil': (0, .32),
          'boss_recoil_armour': (0, .32), 'gate': (0, GATE_DURATION), 'footstep': (0, .24),
-         'boss_fall': (.49, 1.015), 'hero_roar': (.75, 1.625)}
+         'boss_fall': (.49, 1.015), 'hero_roar': (.74, 3.74)}
 PASSTHROUGH = ('sword', 'guard', 'parry', 'player_hit', 'boss_hit', 'ranged_cast',
                'boss_spawn', 'boss_swing', 'boss_slam', 'boss_rocks', 'button', 'defeat')
 
@@ -88,8 +88,10 @@ def prepare(source, output):
                 raise ValueError(f'해골 피격 원본의 1.70~2.60초가 필요합니다: {track}')
             pcm = pcm[begin:end]
             if cue == 'hero_roar':
-                pcm = array('h', (max(-32768, min(32767, sample * 3)) for sample in pcm))
-            pcm = fade(pcm, .12 if cue in ('beam', 'hero_roar') else .035)
+                rise = round(.19 * RATE)
+                pcm = array('h', (max(-32768, min(32767, round(sample * 3 * min(1, i / rise))))
+                                  for i, sample in enumerate(pcm)))
+            fade(pcm, {'beam': .12, 'hero_roar': .30}.get(cue, .035))
         write_wave(output / (cue + '.wav'), pcm)
     run, stomp = (locate(source, cue) for cue in ('charge_run', 'charge_stomp'))
     if run and stomp:

@@ -122,7 +122,7 @@ def validate_presentation(data):
                    'shake_s', 'shake_m', 'max_shake_m'},
         'parry': {'push_height_ratio', 'push_s', 'raise_s', 'return_s', 'success_hold_s'},
         'beam': {'taper_width_ratio'},
-        'victory': {'fall_speed', 'landing_hold_s'},
+        'victory': {'fall_speed', 'landing_hold_s', 'hero_zoom', 'zoom_s'},
     }
     paths = {'art', 'water', 'atlas', 'asset_dir', 'sound', 'projectile_art',
              'crypt_art', 'gate_atlas'}
@@ -180,6 +180,8 @@ def validate_presentation(data):
         if any(type(index) is not int or not 0 <= index < clip['frames']
                for index in clip.get('idle_frames', ())):
             raise ValueError(f'대기 스프라이트 참조가 잘못되었습니다: {actor}/{action}')
+        if 'front_only' in clip and type(clip['front_only']) is not bool:
+            raise ValueError(f'정면 전용 스프라이트 표기가 잘못되었습니다: {actor}/{action}')
         if actor == 'hero' and action in ('guard','guard_walk'):
             anchors = clip.get('shield_px', [])
             if (len(anchors) != 8 or any(len(row) != clip['frames'] for row in anchors)
@@ -205,6 +207,8 @@ def validate_presentation(data):
     victory = next(row for row in rows if row['id'] == 'victory')
     if victory['fall_speed'] >= 1:
         raise ValueError('승리 연출의 쓰러지는 속도는 일반 속도보다 낮아야 합니다.')
+    if victory['hero_zoom'] <= 1:
+        raise ValueError('승리 연출의 주인공 확대 배율은 기본 배율보다 높아야 합니다.')
     return data
 
 

@@ -23,14 +23,19 @@ def update(stop=None):
             obj.update()
 
 
-def render(before_actors=None):
+def render(before_actors=None, foreground_actor=None):
     for obj in world[0][:]:
         obj.draw()
     if before_actors is not None:
         before_actors()
     # World y grows north. Draw the actors behind others first, using the foot anchor.
-    for obj in sorted(world[1], key=lambda item: getattr(item, 'y', 0.0)
-                      - getattr(item, 'height', 0.0) / 2, reverse=True):
+    actors = sorted(
+        world[1],
+        key=lambda item: (item is not foreground_actor,
+                          getattr(item, 'y', 0.0) - getattr(item, 'height', 0.0) / 2),
+        reverse=True,
+    )
+    for obj in actors:
         obj.draw()
     for obj in world[2][:]:
         obj.draw()

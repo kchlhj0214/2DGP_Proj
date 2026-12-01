@@ -7,6 +7,8 @@ def cell_size(clip, default):
 
 
 def cell_slot(clip, facing, index):
+    if clip.get('front_only'):
+        facing = 0
     return divmod(facing * clip['frames'] + index, clip.get('columns', clip['frames']))
 
 
