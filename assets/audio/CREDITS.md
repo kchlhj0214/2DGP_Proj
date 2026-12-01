@@ -1,6 +1,6 @@
 sci-fi-sounds/laserLarge_000.ogg ("Laser large 1 (medium length, medium)", title by Patch) by Kenney (Kenney, https://kenney.nl/assets/sci-fi-sounds), licensed CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). Changed by Patch: credit added to the Ogg comments (not re-encoded).
 
-Shield Attack slows and fades the tail before the next pulse. Each of the three beam pulses starts the resulting clip at the same volume.
+Shield Attack used this clip for `beam-pulse.wav`. The synthesized `beam.wav` rings once per damage tick and fades before the next tick.
 
 ## Included sounds
 
@@ -38,7 +38,7 @@ The menu, wave and victory MP3 files are local downloads. To import licensed dow
 | `parry` | [Sword Clash – Heavy](https://uppbeat.io/sfx/sword-clash-heavy/168364/61860), shared across all enemy types |
 | `player_hit` | [Combat – Punch & Male Grunt](https://uppbeat.io/sfx/combat-punch-male-grunt/167237/58901) |
 | `boss_hit` | [Heavy Thud Impact](https://uppbeat.io/sfx/heavy-thud-impact/829/1450) |
-| `beam` | [Laser Eyes Energy Beam](https://uppbeat.io/sfx/laser-eyes-energy-beam/11833/30605), limited to beam duration |
+| `beam` | [Laser Eyes Energy Beam](https://uppbeat.io/sfx/laser-eyes-energy-beam/11833/30605), trimmed and faded for one beam pulse |
 | `ranged_cast` | [Magic Spell – Sparkle Blast](https://uppbeat.io/sfx/magic-spell-sparkle-blast/8696/22666) |
 | `boss_spawn` | [Troll Monster – Battle Roar](https://uppbeat.io/sfx/troll-monster-battle-roar/5311/8801) |
 | `charge_run` | [Footsteps Running on Stone](https://uppbeat.io/sfx/footsteps-running-on-stone/4179/17746) |

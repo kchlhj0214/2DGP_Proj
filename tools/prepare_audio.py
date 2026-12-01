@@ -16,9 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 RATE = 44_100
 EXTENSIONS = ('.wav', '.ogg', '.mp3')
 MUSIC = ('menu_music', 'wave_music', 'boss_music', 'victory_music')
-BEAM_DURATION = json.loads((ROOT / 'data/combat.json').read_text())['systems'][0]['beam_duration_s']
+BEAM_PULSE_DURATION = .90 * json.loads((ROOT / 'data/combat.json').read_text())['systems'][0]['beam_tick_s']
 GATE_DURATION = json.loads((ROOT / 'data/waves.json').read_text())['settings'][0]['gate_lift_s']
-TRIMS = {'enemy_hit': (1.7, 2.6), 'beam': (0, BEAM_DURATION), 'boss_recoil': (0, .32),
+TRIMS = {'enemy_hit': (1.7, 2.6), 'beam': (0, BEAM_PULSE_DURATION), 'boss_recoil': (0, .32),
          'boss_recoil_armour': (0, .32), 'gate': (0, GATE_DURATION), 'footstep': (0, .24),
          'boss_fall': (.49, 1.015), 'hero_roar': (.74, 3.74)}
 PASSTHROUGH = ('sword', 'guard', 'parry', 'player_hit', 'boss_hit', 'ranged_cast',
@@ -91,7 +91,7 @@ def prepare(source, output):
                 rise = round(.19 * RATE)
                 pcm = array('h', (max(-32768, min(32767, round(sample * 3 * min(1, i / rise))))
                                   for i, sample in enumerate(pcm)))
-            fade(pcm, {'beam': .12, 'hero_roar': .30}.get(cue, .035))
+            fade(pcm, {'beam': min(.10, BEAM_PULSE_DURATION / 3), 'hero_roar': .30}.get(cue, .035))
         write_wave(output / (cue + '.wav'), pcm)
     run, stomp = (locate(source, cue) for cue in ('charge_run', 'charge_stomp'))
     if run and stomp:

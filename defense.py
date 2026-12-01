@@ -113,7 +113,6 @@ class PlayerCombat:
             self.beam.update(dt)
         if self.state == 'beam' and not self.beam.active:
             self.state = 'free'
-            game_audio.stop_effect('beam')
 
     def walking_guard(self):
         return self.state == 'guard' and self.owner.moving

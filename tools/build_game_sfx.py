@@ -177,20 +177,13 @@ def player_hit(rng):
     return result
 
 
-def shield_beam(seconds, tick_interval, rng):
-    result = silence(seconds)
-    energy = noise(seconds, rng, 200, 6500, seconds * 2, .030, sweep=.65)
-    phase = 0.0
-    for index, plasma in enumerate(energy):
-        time = index / RATE
-        pitch = 103 + 280 * exp(-time / .06) + 11 * sin(tau * 9 * time)
-        phase += tau * pitch / RATE
-        hum = sin(phase) + .31 * sin(2.02 * phase) + .26 * sin(3.18 * phase)
-        fizz = .51 + .24 * sin(tau * 28 * time) + .12 * sin(tau * 39 * time)
-        # All three gameplay damage ticks are audible within the continuous beam.
-        tick = 1.0 + .18 * exp(-(time % tick_interval) / .075)
-        result[index] = min(1, time / .035) * (.31 * hum * tick + .95 * plasma * fizz)
-    mix(result, swept_tone(.28, 1880, 285, .071, .009, .060), .37)
+def shield_beam(tick_interval, rng):
+    # One attack and a ringing tail, with a short gap before the next damage tick.
+    seconds = .90 * tick_interval
+    result = resonance(seconds, ((423, .33, .125), (864, .37, .104), (1321, .28, .079),
+                                   (1927, .20, .053), (2763, .12, .035), (3653, .07, .021)))
+    mix(result, swept_tone(min(.07, seconds), 1990, 1090, .016, .002, .016), .23)
+    mix(result, noise(min(.07, seconds), rng, 700, 5700, .012, .001), .43)
     return result
 
 
@@ -323,7 +316,7 @@ def build(output, preview=None):
         ('parry', parry(Random(29783)), .96, .024),
         ('player_hit', player_hit(rng), .73, .055),
         ('boss_hit', stone_impact(.39, rng, 56, 1.34), .74, .052),
-        ('beam', shield_beam(combat['beam_duration_s'], combat['beam_tick_s'], rng), .50, .18),
+        ('beam', shield_beam(combat['beam_tick_s'], rng), .74, .10),
         ('ranged_cast', magic_cast(rng), .53, .064),
         ('boss_spawn', boss_roar(rng), .79, .17),
         ('boss_charge', charge(rush['length_m'] / rush['speed_mps'], rng), .77, .079),

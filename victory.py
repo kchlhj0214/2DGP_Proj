@@ -52,7 +52,6 @@ class VictorySequence:
         player.moving = False
         player.visual_motion, player.visual_time = 'idle', 0.0
         game_audio.stop_music()
-        game_audio.stop_effect('beam')
 
     def update(self, dt):
         if self.done:

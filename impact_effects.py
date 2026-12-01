@@ -28,7 +28,6 @@ class ImpactEffects:
         self.player_flash_at = None
         self.numbers = []
         self.font = self.sound = None
-        self.beam_sample_playing = False
         if load_media:
             font = Path(pico2d.__file__).parent / 'data' / 'ConsolaMalgun.ttf'
             self.font = pico2d.load_font(str(font), max(15, round(camera.height_px * .027)))
@@ -72,11 +71,8 @@ class ImpactEffects:
         self.shake_start = self.time
         self.shake_m = self.config['max_shake_m' if strongest else 'shake_m']
 
-    def beam_start(self):
-        self.beam_sample_playing = game_audio.play_effect('beam')
-
     def beam_pulse(self):
-        if self.sound and not self.beam_sample_playing:
+        if not game_audio.play_effect('beam') and self.sound:
             self.sound.play()
 
     def update(self, seconds):

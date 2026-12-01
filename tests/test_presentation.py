@@ -164,29 +164,36 @@ class PresentationTests(TestCase):
         self.assertNotEqual(ranged.pose()[0], 'stagger')
 
     def test_three_equal_sound_triggers_and_stronger_max_shake(self):
-        def fire(energy):
+        def fire(energy, mixer_ready):
             player, enemy = actor()
             # The pulse starts once per damage tick, independent of the number of targets.
             player.targets.append(MeleeEnemy('second', ENEMIES['melee'], 3.0, 0, player))
             effects = player.effects = ImpactEffects(player.camera)
             effects.sound = Mock()
             player.combat.energy = energy
-            self.assertTrue(player.combat.fire())
-            self.assertEqual(effects.sound.play.call_count, 1)
-            effects.update(.01)
-            strength = hypot(player.camera.shake_x, player.camera.shake_y)
-            advance(player, [], .49)
-            self.assertEqual(effects.sound.play.call_count, 1)
-            advance(player, [], .01)
-            self.assertEqual(effects.sound.play.call_count, 2)
-            advance(player, [], .50)
-            self.assertEqual(effects.sound.play.call_count, 3)
-            advance(player, [], .50)
-            self.assertEqual(effects.sound.play.call_count, 3)
+            with patch('game_audio.play_effect', return_value=mixer_ready) as mixer:
+                def assert_pulses(count):
+                    self.assertEqual(mixer.call_args_list.count(call('beam')), count)
+                    self.assertEqual(effects.sound.play.call_count, 0 if mixer_ready else count)
+
+                self.assertTrue(player.combat.fire())
+                assert_pulses(1)
+                effects.update(.01)
+                strength = hypot(player.camera.shake_x, player.camera.shake_y)
+                advance(player, [], .49)
+                assert_pulses(1)
+                advance(player, [], .01)
+                assert_pulses(2)
+                advance(player, [], .50)
+                assert_pulses(3)
+                advance(player, [], .50)
+                assert_pulses(3)
             self.assertEqual(enemy.hp, 60 - 3 * energy / 2)
             return strength
 
-        self.assertGreater(fire(40), fire(10))
+        for mixer_ready in (True, False):
+            with self.subTest(mixer_ready=mixer_ready):
+                self.assertGreater(fire(40, mixer_ready), fire(10, mixer_ready))
 
     def test_beam_has_obtuse_tip_and_full_width_after_the_taper(self):
         for step in range(8):
