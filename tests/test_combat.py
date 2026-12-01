@@ -194,12 +194,14 @@ class CombatTests(unittest.TestCase):
         player, enemy = actor()
         other = MeleeEnemy('other', ENEMIES['melee'], 1.6, .2, player)
         combat = player.combat
-        combat.right_down()
-        self.assertEqual(combat.receive(1, enemy, 10, 10), 'parry')
-        until = combat.success_invuln_until
-        advance(player, [], .05)
-        self.assertEqual(combat.receive(2, other, 10, 10), 'parry')
-        self.assertEqual(combat.receive(2, other, 10, 10), 'ignored')
+        with patch('game_audio.play_effect') as effect:
+            combat.right_down()
+            self.assertEqual(combat.receive(1, enemy, 10, 10), 'parry')
+            until = combat.success_invuln_until
+            advance(player, [], .05)
+            self.assertEqual(combat.receive(2, other, 10, 10), 'parry')
+            self.assertEqual(combat.receive(2, other, 10, 10), 'ignored')
+            effect.assert_called_once_with('parry')
         self.assertEqual(combat.energy, 20)
         self.assertEqual(enemy.state, 'stunned')
         self.assertNotEqual(other.state, 'stunned')

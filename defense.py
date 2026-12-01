@@ -164,11 +164,11 @@ class PlayerCombat:
             self.success_invuln_until = self.time + self.settings['success_invuln_s']
             self.parry_hit_at = self.time - self.started
             self.push_parried_enemies()
+            game_audio.play_effect('parry')
         self.success = True
         if not self.stunned_one and getattr(source, 'can_be_stunned', True):
             source.stun(self.settings['stun_s'])
             self.stunned_one = True
-        game_audio.play_effect('parry')
         self.feedback('parry')
         return True
 

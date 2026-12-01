@@ -161,19 +161,11 @@ def guard(rng):
 
 
 def parry(rng):
-    result = silence(.24)
-    # The hard contact leads with a dry metal crack and the weight of the shield behind it.
-    mix(result, noise(.056, rng, 270, 6400, .008, .00045), 1.5)
-    mix(result, noise(.088, rng, 75, 720, .016, .0009), 1.6)
-    mix(result, resonance(.13, ((193, .31, .014), (347, .32, .019), (693, .28, .024),
-                                (1117, .28, .017), (1733, .18, .011))))
-
-    # The glancing rebound starts a few milliseconds later and breaks into a short scrape.
-    rebound_at = .024
-    mix(result, noise(.073, rng, 550, 5300, .014, .0011, sweep=.62), 1.12, rebound_at)
-    mix(result, resonance(.14, ((832, .20, .023), (1261, .24, .027),
-                                (1927, .16, .017), (2999, .088, .010))), at=rebound_at)
-    mix(result, noise(.038, rng, 820, 4100, .008, .0016), .36, .056)
+    # The low body and metal edge start together and decay from a single contact.
+    result = resonance(.18, ((147, .38, .025), (231, .45, .022), (349, .39, .018),
+                             (587, .34, .017), (929, .22, .013), (1517, .14, .008)))
+    mix(result, noise(.16, rng, 63, 680, .023, .0012), 2.25)
+    mix(result, noise(.065, rng, 350, 5500, .007, .0005), 1.42)
     return result
 
 
@@ -328,7 +320,7 @@ def build(output, preview=None):
     clips = (
         ('sword', swipe(.28, rng, False), .52, .024),
         ('guard', guard(rng), .58, .032),
-        ('parry', parry(Random(29783)), .81, .035),
+        ('parry', parry(Random(29783)), .81, .024),
         ('player_hit', player_hit(rng), .73, .055),
         ('boss_hit', stone_impact(.39, rng, 56, 1.34), .74, .052),
         ('beam', shield_beam(combat['beam_duration_s'], combat['beam_tick_s'], rng), .50, .18),
