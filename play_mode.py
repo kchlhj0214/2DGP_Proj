@@ -4,6 +4,7 @@ import sys
 
 import pico2d
 
+import display
 import game_audio
 import game_framework
 import game_world
@@ -69,7 +70,7 @@ def init():
 
 def handle_events():
     global focused, paused, pause_menu, victory, result, quest_run
-    events = pico2d.get_events()
+    events = display.get_events()
     if any(event.type == pico2d.SDL_QUIT for event in events):
         game_framework.quit()
         return
@@ -199,7 +200,7 @@ def update():
 
 
 def render():
-    pico2d.clear_canvas()
+    display.clear_canvas()
     camera.zoom = victory.camera_zoom() if victory else waves.camera_zoom()
     pico2d.draw_rectangle(0, 0, camera.width_px, camera.height_px,
                           15, 21, 29, filled=True)

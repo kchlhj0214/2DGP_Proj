@@ -49,7 +49,8 @@ class CombatHUD:
             minutes, seconds = divmod(ceil(mode.waves.remaining_s), 60)
             color = (255, 164, 143) if minutes == 0 else (244, 220, 164)
             self.font.draw(281, top - 123, f'{minutes:02d}:{seconds:02d}', color)
-        self.font.draw(22, 47, 'WASD 이동 | 우클릭 패링/방어 | 좌클릭 광선 | R 재시작 | ESC 일시정지', (205, 218, 228))
+        self.font.draw(22, 47, 'WASD 이동 | 우클릭 패링/방어 | 좌클릭 광선 | R 재시작 | ESC 일시정지 | F11 전체화면',
+                       (205, 218, 228))
         self.font.draw(22, 23, '1~4 웨이브 | 8 근접만 | 9 원거리만 | 0 혼합 | Q 적 없음/근접 1/원거리 1', (237, 208, 146))
         x, y = camera.width_px / 2, camera.height_px / 2
         boss = mode.waves.boss

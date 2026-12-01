@@ -21,6 +21,7 @@ generate()
 
 import pico2d
 import pico2d.pico2d as canvas
+import display
 import game_framework
 import game_world
 import play_mode
@@ -29,6 +30,7 @@ from camera import Camera
 from combat_data import ENEMIES
 from enemy import MeleeEnemy
 from game_data import ARENAS, CHARACTERS, VIEWPORTS
+from main_menu import MAIN_MENU
 from player import Player
 from ranged_enemy import RangedEnemy
 from wave_data import RANGED
@@ -222,6 +224,79 @@ class ScaleTests(unittest.TestCase):
 
 
 class RenderTests(unittest.TestCase):
+    def test_resizable_window_can_enter_desktop_fullscreen_and_restore(self):
+        pico2d.open_canvas(1280, 720)
+        try:
+            window = canvas.window
+            # SDL's dummy video driver cannot change the native window decoration.
+            with patch.object(pico2d, 'SDL_SetWindowResizable', wraps=pico2d.SDL_SetWindowResizable) as resize:
+                display.configure_window(960, 600)
+                resize.assert_called_once_with(window, pico2d.SDL_TRUE)
+
+            def window_size():
+                width, height = ctypes.c_int(), ctypes.c_int()
+                pico2d.SDL_GetWindowSize(window, ctypes.byref(width), ctypes.byref(height))
+                return width.value, height.value
+
+            pico2d.SDL_SetWindowSize(window, 800, 500)
+            self.assertEqual(window_size(), (800, 500))
+            desktop = pico2d.SDL_DisplayMode()
+            monitor = pico2d.SDL_GetWindowDisplayIndex(window)
+            self.assertEqual(pico2d.SDL_GetDesktopDisplayMode(monitor, ctypes.byref(desktop)), 0)
+            event = pico2d.Event(pico2d.SDL_KEYDOWN)
+            event.key = pico2d.SDLK_F11
+            with patch.object(pico2d, 'get_events', return_value=[event]):
+                self.assertEqual(display.get_events(), [])
+                flags = pico2d.SDL_GetWindowFlags(window)
+                self.assertEqual(flags & pico2d.SDL_WINDOW_FULLSCREEN_DESKTOP,
+                                 pico2d.SDL_WINDOW_FULLSCREEN_DESKTOP)
+                self.assertEqual(window_size(), (desktop.w, desktop.h))
+                self.assertEqual((pico2d.get_canvas_width(), pico2d.get_canvas_height()), (1280, 720))
+                self.assertEqual(display.get_events(), [])
+            self.assertFalse(pico2d.SDL_GetWindowFlags(window) & pico2d.SDL_WINDOW_FULLSCREEN)
+            self.assertEqual(window_size(), (800, 500))
+        finally:
+            pico2d.close_canvas()
+
+    def test_resized_window_maps_menu_clicks_and_aims_from_the_mouse_position(self):
+        pico2d.open_canvas(1280, 720)
+        try:
+            display.configure_window(960, 600)
+            game_framework.change_mode(MAIN_MENU)
+            with patch.object(pico2d, 'update_canvas'):
+                MAIN_MENU.render()
+            self.assertEqual(pico2d.SDL_RenderSetLogicalSize(canvas.renderer, 0, 0), 0)
+            rect = pico2d.SDL_Rect(480, 10, 1, 1)
+            pixel = ctypes.create_string_buffer(4)
+            self.assertEqual(pico2d.SDL_RenderReadPixels(canvas.renderer, ctypes.byref(rect),
+                                                        pico2d.SDL_PIXELFORMAT_RGBA32, pixel, 4), 0)
+            self.assertEqual(pixel.raw, b'\x00\x00\x00\xff')
+            self.assertEqual(pico2d.SDL_RenderSetLogicalSize(canvas.renderer, 1280, 720), 0)
+
+            def click(x, y):
+                event = pico2d.SDL_Event()
+                event.type = pico2d.SDL_MOUSEBUTTONDOWN
+                event.button.windowID = pico2d.SDL_GetWindowID(canvas.window)
+                event.button.button = pico2d.SDL_BUTTON_LEFT
+                event.button.x, event.button.y = x, y
+                self.assertEqual(pico2d.SDL_PushEvent(ctypes.byref(event)), 1)
+                game_framework.stack[-1].handle_events()
+
+            # This window has 30 pixels of padding above and below a 960×540 game view.
+            click(75, 277)
+            self.assertIs(game_framework.stack[-1], play_mode)
+            player = play_mode.player
+            player.combat.energy = 10
+            with patch.object(pico2d, 'SDL_GetKeyboardFocus', return_value=True):
+                click(480, 10)
+                self.assertEqual(player.combat.energy, 10)
+                click(480, 210)
+            self.assertAlmostEqual(player.combat.beam.angle, pi / 2)
+        finally:
+            while game_framework.stack:
+                game_framework.stack.pop().finish()
+            pico2d.close_canvas()
+
     def test_real_renderer_input_and_focus(self):
         pico2d.open_canvas(1280, 720)
         try:

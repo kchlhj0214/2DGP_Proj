@@ -6,6 +6,7 @@ from pathlib import Path
 import pico2d
 from pico2d import pico2d as canvas
 
+import display
 import game_audio
 import game_framework
 from tools.generate_data import generate
@@ -37,15 +38,15 @@ def main():
 
     viewport = VIEWPORTS['main']
     desktop_width, desktop_height = desktop_size()
+    logical_width, logical_height = viewport['window_width_px'], viewport['window_height_px']
     scale = min(1.0,
-                desktop_width * viewport['desktop_fit_ratio'] / viewport['window_width_px'],
-                desktop_height * viewport['desktop_fit_ratio'] / viewport['window_height_px'])
-    width = int(viewport['window_width_px'] * scale)
-    height = int(viewport['window_height_px'] * scale)
-    pico2d.open_canvas(width, height, sync=True, full=False)
+                desktop_width * viewport['desktop_fit_ratio'] / logical_width,
+                desktop_height * viewport['desktop_fit_ratio'] / logical_height)
+    pico2d.open_canvas(logical_width, logical_height, sync=True, full=False)
     audio_settings = game_audio.settings_path()
     show_fps = canvas.print_fps
     try:
+        display.configure_window(int(logical_width * scale), int(logical_height * scale))
         # pico2d rewrites the window caption on every event poll to show its FPS.
         canvas.print_fps = lambda: None
         pico2d.SDL_SetWindowTitle(canvas.window, GAME_TITLE.encode('utf-8'))

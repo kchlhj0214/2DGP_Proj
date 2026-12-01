@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pico2d
 
+import display
 import game_audio
 import game_framework
 from combat_data import QUESTS
@@ -25,6 +26,7 @@ CONTROLS = (
     ('우클릭 · 유지', '패링 시도 · 이후 방패로 방어'),
     ('좌클릭', '모아 둔 에너지로 광선 발사'),
     ('ESC', '전투 일시정지'),
+    ('F11', '전체화면 전환'),
 )
 HEADINGS = {'achievements': '업적', 'controls': '조작법', 'sound': '사운드 설정'}
 
@@ -44,7 +46,7 @@ class MainMenu:
         return SOUND if self.active_page == 'sound' else (BACK,)
 
     def handle_events(self):
-        events = pico2d.get_events()
+        events = display.get_events()
         if any(event.type == pico2d.SDL_QUIT for event in events):
             game_framework.quit()
             return
@@ -74,13 +76,13 @@ class MainMenu:
 
     def render(self):
         ui = self.ui
-        pico2d.clear_canvas()
+        display.clear_canvas()
         pico2d.draw_rectangle(0, 0, ui.width, ui.height, 12, 13, 20, filled=True)
         self.art.draw(ui.width / 2, ui.height / 2, WIDTH * ui.scale, HEIGHT * ui.scale)
         if self.active_page == 'home':
             ui.rectangle((72, 641, 157, 644), GOLD)
             ui.text(69, 551, GAME_TITLE, 58)
-            ui.text(72, 62, '방향키 이동   Enter 선택', 17, MUTED)
+            ui.text(72, 62, '방향키 이동   Enter 선택   F11 전체화면', 17, MUTED)
         else:
             self.draw_page()
         ui.choices(self.items(), self.input.selected)

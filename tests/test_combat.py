@@ -364,6 +364,7 @@ class CombatRenderTests(unittest.TestCase):
             advance(player, [enemy], .55)
             event = pico2d.Event(pico2d.SDL_MOUSEBUTTONDOWN)
             event.button = pico2d.SDL_BUTTON_RIGHT
+            event.x, event.y = 640, 359
             with patch.object(pico2d, 'get_events', return_value=[event]), \
                  patch.object(pico2d, 'SDL_GetKeyboardFocus', return_value=True):
                 play_mode.handle_events()
@@ -397,6 +398,7 @@ class CombatRenderTests(unittest.TestCase):
             enemy.x, enemy.y = 5, 0
             event = pico2d.Event(pico2d.SDL_MOUSEBUTTONDOWN)
             event.button = pico2d.SDL_BUTTON_LEFT
+            event.x, event.y = 640, 359
             with patch.object(pico2d, 'get_events', return_value=[event]), \
                  patch.object(pico2d, 'SDL_GetKeyboardFocus', return_value=True):
                 play_mode.handle_events()

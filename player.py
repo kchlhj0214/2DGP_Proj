@@ -29,11 +29,11 @@ class Player:
         self.combat = PlayerCombat(self, quests)
 
     def handle_event(self, event):
-        if event.type == pico2d.SDL_MOUSEMOTION:
+        if event.type in (pico2d.SDL_MOUSEMOTION, pico2d.SDL_MOUSEBUTTONDOWN):
             x, y = self.camera.to_world(event.x, self.camera.height_px - 1 - event.y)
             if (x, y) != (self.x, self.y):
                 self.combat.aim = atan2(y - self.y, x - self.x)
-        elif event.type == pico2d.SDL_MOUSEBUTTONDOWN:
+        if event.type == pico2d.SDL_MOUSEBUTTONDOWN:
             if event.button == pico2d.SDL_BUTTON_RIGHT:
                 self.combat.right_down()
             elif event.button == pico2d.SDL_BUTTON_LEFT:
