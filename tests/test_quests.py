@@ -5,13 +5,12 @@ from unittest.mock import patch
 
 from test_combat import actor
 
-import main
 from combat_data import QUESTS, STAGES
 from quests import QuestRecords, QuestRun
 
 
 class QuestTests(TestCase):
-    def test_reset_command_only_clears_achievements_without_starting_game(self):
+    def test_reset_clears_only_achievement_records_and_pending_saves(self):
         with TemporaryDirectory() as directory:
             audio_settings = Path(directory) / 'audio.json'
             audio_settings.write_text('{"music": 35}', encoding='utf-8')
@@ -21,14 +20,15 @@ class QuestTests(TestCase):
             records.unlock('multi_parry')
             self.assertTrue(achievements.is_file())
 
-            with patch('main.game_audio.settings_path', return_value=audio_settings), \
-                 patch('main.main') as start_game, patch('builtins.print'):
-                main.cli(['--reset-achievements'])
-                main.cli(['--reset-achievements'])
-                start_game.assert_not_called()
-
-            records.load(achievements)
+            with patch('quests.NamedTemporaryFile', side_effect=OSError):
+                records.unlock('parry_streak')
+            self.assertTrue(records.dirty)
+            self.assertTrue(records.reset())
+            self.assertTrue(records.reset())
+            records.save()
             self.assertFalse(records.has('multi_parry'))
+            self.assertFalse(records.has('parry_streak'))
+            self.assertFalse(records.dirty)
             self.assertFalse(achievements.exists())
             self.assertEqual(audio_settings.read_text(encoding='utf-8'), '{"music": 35}')
 

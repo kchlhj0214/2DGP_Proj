@@ -88,6 +88,8 @@ def handle_events():
     if not focused:
         return
     for event in events:
+        if quest_notices.achievement_reset.handle(event, quest_run.records):
+            continue
         is_key = event.type == pico2d.SDL_KEYDOWN
         if not paused and is_key and event.key == pico2d.SDLK_ESCAPE:
             if pause_menu is None:

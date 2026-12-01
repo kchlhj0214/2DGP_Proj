@@ -40,6 +40,16 @@ class QuestRecords:
         self.save()
         return True
 
+    def reset(self):
+        if self.path is not None:
+            try:
+                self.path.unlink(missing_ok=True)
+            except OSError:
+                return False
+        self.versions.clear()
+        self.dirty = False
+        return True
+
     def save(self):
         if not self.dirty or self.path is None:
             return

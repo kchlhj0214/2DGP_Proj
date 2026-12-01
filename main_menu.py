@@ -7,6 +7,7 @@ import pico2d
 import display
 import game_audio
 import game_framework
+from battle_result import AchievementReset
 from combat_data import QUESTS
 from menu_ui import Choice, GOLD, HEIGHT, INK, LINE, MUTED, WIDTH, MenuInput, MenuUI, volume_choices
 from quests import RECORDS, requirement
@@ -38,6 +39,7 @@ class MainMenu:
         self.active_page = 'home'
         self.input = MenuInput()
         self.home_selection = 0
+        self.achievement_reset = AchievementReset()
         game_audio.play_music('menu_music')
 
     def items(self):
@@ -51,6 +53,8 @@ class MainMenu:
             game_framework.quit()
             return
         for event in events:
+            if self.achievement_reset.handle(event, RECORDS):
+                continue
             action = self.input.handle(event, self.ui, self.items())
             if action and (action != 'back' or self.active_page != 'home'):
                 game_audio.play_effect('button')
@@ -86,6 +90,7 @@ class MainMenu:
         else:
             self.draw_page()
         ui.choices(self.items(), self.input.selected)
+        self.achievement_reset.draw(ui)
         pico2d.update_canvas()
 
     def draw_page(self):
@@ -96,6 +101,7 @@ class MainMenu:
         if self.active_page == 'achievements':
             count = sum(RECORDS.has(quest_id) for quest_id in QUESTS)
             ui.text(374, 531, f'누적 달성 {count}/{len(QUESTS)}', 17, MUTED)
+            ui.text(906, 531, 'F8 업적 초기화', 16, MUTED, 'right')
             for index, (quest_id, quest) in enumerate(QUESTS.items()):
                 y = 483 - index * 76
                 earned = RECORDS.has(quest_id)

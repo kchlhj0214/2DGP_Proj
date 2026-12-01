@@ -12,6 +12,7 @@ import game_framework
 import play_mode
 from main_menu import MAIN_MENU
 from orc_boss import BOSS
+from quests import QuestRecords
 
 
 class MenuTests(unittest.TestCase):
@@ -43,6 +44,32 @@ class MenuTests(unittest.TestCase):
         event.x, event.y = x, 359 - y
         event.button = pico2d.SDL_BUTTON_LEFT
         self.event(event)
+
+    def test_f8_clears_saved_achievements_from_the_lobby_and_during_battle(self):
+        with TemporaryDirectory() as directory:
+            records = QuestRecords()
+            records.load(Path(directory) / 'achievements.json')
+            records.unlock('multi_parry')
+            with patch('main_menu.RECORDS', records):
+                self.mouse(85, 138)
+                self.press(pico2d.SDLK_F8)
+                self.assertEqual(MAIN_MENU.active_page, 'achievements')
+                self.assertFalse(records.has('multi_parry'))
+                self.assertIn('초기화했습니다', MAIN_MENU.achievement_reset.message)
+                MAIN_MENU.render()
+                self.press(pico2d.SDLK_ESCAPE)
+                self.mouse(85, 194)
+
+            self.assertIs(game_framework.stack[-1], play_mode)
+            player = play_mode.player
+            play_mode.quest_run.records = records
+            records.unlock('parry_streak')
+            self.press(pico2d.SDLK_F8)
+            self.assertFalse(records.has('parry_streak'))
+            self.assertFalse(records.path.exists())
+            self.assertIs(play_mode.player, player)
+            self.assertIn('초기화했습니다', play_mode.quest_notices.achievement_reset.message)
+            play_mode.render()
 
     def test_lobby_achievement_and_sound_pages_have_mouse_and_keyboard_navigation(self):
         MAIN_MENU.render()

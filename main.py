@@ -1,6 +1,5 @@
 """Shield Attack entry point."""
 
-import argparse
 from ctypes import byref
 from pathlib import Path
 
@@ -11,9 +10,6 @@ import display
 import game_audio
 import game_framework
 from tools.generate_data import generate
-
-
-ACHIEVEMENTS_FILE = 'achievements.json'
 
 
 def desktop_size():
@@ -55,7 +51,7 @@ def main():
         canvas.print_fps = lambda: None
         pico2d.SDL_SetWindowTitle(canvas.window, GAME_TITLE.encode('utf-8'))
         game_audio.load_settings(audio_settings)
-        RECORDS.load(audio_settings.with_name(ACHIEVEMENTS_FILE))
+        RECORDS.load(audio_settings.with_name('achievements.json'))
         game_audio.start()
         game_framework.run(play_mode if play_mode.test_path is not None else MAIN_MENU)
     finally:
@@ -66,21 +62,5 @@ def main():
         pico2d.close_canvas()
 
 
-def cli(argv=None):
-    parser = argparse.ArgumentParser(description='Shield Attack')
-    parser.add_argument('--reset-achievements', action='store_true', help='저장된 업적 달성 기록 초기화')
-    args = parser.parse_args(argv)
-    if not args.reset_achievements:
-        main()
-        return
-
-    path = game_audio.settings_path().with_name(ACHIEVEMENTS_FILE)
-    try:
-        path.unlink(missing_ok=True)
-    except OSError as error:
-        parser.exit(1, f'업적 기록을 초기화하지 못했습니다.\n{error}\n')
-    print('저장된 업적 달성 기록을 초기화했습니다.')
-
-
 if __name__ == '__main__':
-    cli()
+    main()

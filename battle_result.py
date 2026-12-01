@@ -1,13 +1,38 @@
 """Quest notices and the shared victory and defeat result panel."""
 
+from time import monotonic
+
+import pico2d
+
 from combat_data import QUESTS
 from menu_ui import Choice, GOLD, LINE, MUTED, MenuInput, MenuUI
 from quests import requirement
 
 
+class AchievementReset:
+    def __init__(self):
+        self.message = ''
+        self.until = 0.0
+
+    def handle(self, event, records):
+        if event.type != pico2d.SDL_KEYDOWN or event.key != pico2d.SDLK_F8:
+            return False
+        self.message = '업적 기록을 초기화했습니다.' if records.reset() else '업적 기록을 초기화하지 못했습니다.'
+        self.until = monotonic() + 2.5
+        return True
+
+    def draw(self, ui):
+        if monotonic() >= self.until:
+            return False
+        ui.panel((386, 656, 894, 704))
+        ui.text(640, 679, self.message, 20, align='center')
+        return True
+
+
 class QuestNotices:
     def __init__(self, quests):
         self.ui = MenuUI()
+        self.achievement_reset = AchievementReset()
         self.reset(quests)
 
     def reset(self, quests):
@@ -24,13 +49,14 @@ class QuestNotices:
                 self.visible[quest_id] = 3.5
 
     def draw(self):
+        top = 648 if self.achievement_reset.draw(self.ui) else 704
         for index, quest_id in enumerate(reversed(self.visible)):
-            top = 704 - index * 76
+            top_edge = top - index * 76
             quest = QUESTS[quest_id]
-            self.ui.panel((386, top - 66, 894, top))
-            self.ui.text(408, top - 24, quest['title'], 22)
-            self.ui.text(870, top - 24, '퀘스트 클리어', 19, GOLD, 'right')
-            self.ui.text(408, top - 49, requirement(quest), 17, MUTED)
+            self.ui.panel((386, top_edge - 66, 894, top_edge))
+            self.ui.text(408, top_edge - 24, quest['title'], 22)
+            self.ui.text(870, top_edge - 24, '퀘스트 클리어', 19, GOLD, 'right')
+            self.ui.text(408, top_edge - 49, requirement(quest), 17, MUTED)
 
     def close(self):
         self.ui.close()
