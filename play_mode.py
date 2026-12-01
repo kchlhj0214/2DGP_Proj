@@ -15,6 +15,7 @@ from combat_data import SYSTEMS
 from combat_hud import CombatHUD
 from wave_manager import WaveManager
 from impact_effects import ImpactEffects
+from minimap import MiniMap
 from sprites import SpriteLibrary
 from patch_autopilot import PatchRound
 from pause_menu import PauseMenu
@@ -53,6 +54,7 @@ def init():
     game_world.add_object(waves, 0)
     waves.load()
     game_world.add_object(CombatHUD(sys.modules[__name__]), 2)
+    game_world.add_object(MiniMap(camera, arena, player, waves), 2)
     focused = True
     paused = False
     autopilot = PatchRound(sys.modules[__name__], test_path) if test_path is not None else None

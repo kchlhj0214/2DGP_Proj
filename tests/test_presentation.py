@@ -2,16 +2,18 @@
 
 from math import dist, hypot, pi
 from unittest import TestCase
-from unittest.mock import Mock
+from unittest.mock import Mock, call, patch
 
 from test_combat import actor, advance
 from test_scale import pico2d, read_canvas
 
 import game_framework
+import game_world
 import play_mode
 from combat_data import ENEMIES
 from enemy import MeleeEnemy
 from impact_effects import ImpactEffects
+from minimap import MiniMap
 from presentation_data import VISUALS
 from projectile import Projectile
 from ranged_enemy import RangedEnemy
@@ -20,6 +22,30 @@ from wave_data import RANGED, SETTINGS
 
 
 class PresentationTests(TestCase):
+    def test_minimap_tracks_visible_arrivals_and_living_enemies(self):
+        pico2d.open_canvas(640, 360)
+        try:
+            play_mode.init()
+            waves, player = play_mode.waves, play_mode.player
+            minimap = next(obj for obj in game_world.world[2] if isinstance(obj, MiniMap))
+            with patch.object(minimap, 'draw_actor') as marker:
+                minimap.draw()
+                self.assertEqual(marker.call_args_list, [call(player, 'hero')])
+                marker.reset_mock()
+
+                arrival = waves.queue[0]
+                arrival.visible = .5
+                live = waves.make_enemy(arrival.gate, 'ranged', 0)
+                dead = waves.make_enemy(arrival.gate, 'melee', 1)
+                dead.hp = 0
+                waves.enemies.extend((live, dead))
+                minimap.draw()
+                self.assertEqual(marker.call_args_list, [call(arrival.enemy, 'melee'),
+                                                        call(live, 'ranged'), call(player, 'hero')])
+        finally:
+            play_mode.finish()
+            pico2d.close_canvas()
+
     def test_parry_arc_stays_visible_at_the_edge_during_the_wave_overview(self):
         pico2d.open_canvas(640, 360)
         try:
