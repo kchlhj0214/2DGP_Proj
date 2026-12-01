@@ -151,16 +151,24 @@ def throat(seconds, rng, start_pitch, end_pitch, attack, cutoff, creature=False)
     return result
 
 
-def deflect(rng, parry):
-    seconds = .68 if parry else .27
+def guard(rng):
+    seconds = .27
     result = silence(seconds)
-    mix(result, metal_strike(seconds, rng, 1.06 if parry else .72, 1.9 if parry else .42))
-    if parry:
-        mix(result, metal_strike(.34, rng, 1.39, .74), .26, .022)
-        mix(result, swept_tone(.34, 2460, 1650, .095), .12, .013)
-    else:
-        mix(result, stone_impact(.14, rng, 98, .7), .42)
-        mix(result, noise(.16, rng, 480, 4200, .034, .022, .49), .68, .031)
+    mix(result, metal_strike(seconds, rng, .72, .42))
+    mix(result, stone_impact(.14, rng, 98, .7), .42)
+    mix(result, noise(.16, rng, 480, 4200, .034, .022, .49), .68, .031)
+    return result
+
+
+def parry(rng):
+    seconds = .38
+    result = swept_tone(seconds, 160, 64, .076, attack=.004, glide=.022)
+    # The shield's low modes carry the weight after the short metal-on-metal attack.
+    mix(result, resonance(seconds, ((135, .57, .058), (224, .54, .047), (346, .29, .033),
+                                    (580, .22, .022), (970, .10, .010))))
+    mix(result, noise(.20, rng, 66, 890, .033), 2.1)
+    mix(result, noise(.046, rng, 450, 2600, .009), .56)
+    mix(result, noise(.17, rng, 75, 620, .036, .010), 1.0, .031)
     return result
 
 
@@ -314,8 +322,8 @@ def build(output, preview=None):
     rush, rocks = boss['charges'][0], boss['rocks'][0]
     clips = (
         ('sword', swipe(.28, rng, False), .52, .024),
-        ('guard', deflect(rng, False), .58, .032),
-        ('parry', deflect(rng, True), .83, .114),
+        ('guard', guard(rng), .58, .032),
+        ('parry', parry(Random(29783)), .81, .064),
         ('player_hit', player_hit(rng), .73, .055),
         ('boss_hit', stone_impact(.39, rng, 56, 1.34), .74, .052),
         ('beam', shield_beam(combat['beam_duration_s'], combat['beam_tick_s'], rng), .50, .18),
