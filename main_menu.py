@@ -6,7 +6,9 @@ import pico2d
 
 import game_audio
 import game_framework
+from combat_data import QUESTS
 from menu_ui import Choice, GOLD, HEIGHT, INK, LINE, MUTED, WIDTH, MenuInput, MenuUI, volume_choices
+from quests import RECORDS, requirement
 
 
 GAME_TITLE = 'Shield Attack'
@@ -17,12 +19,6 @@ HOME = tuple(Choice(action, label, (72, 366 - i * 57, 353, 413 - i * 57))
                                                  ('quit', '종료'))))
 BACK = Choice('back', '돌아가기', (374, 112, 554, 160))
 SOUND = (*volume_choices(374, 906, 517), Choice('back', '돌아가기', (374, 159, 554, 207)))
-ACHIEVEMENTS = (
-    ('빈틈없는 방패', '패링 행동을 7회 연속 성공합니다.'),
-    ('절제된 반격', '4단계 광선을 한 번도 발사하지 않고 클리어합니다.'),
-    ('한 번에 받아내기', '한 번의 패링으로 서로 다른 공격 3개 이상을 받아냅니다.'),
-    ('완벽한 생존', '체력이 한 번도 감소하지 않고 클리어합니다.'),
-)
 CONTROLS = (
     ('WASD', '이동'),
     ('마우스 이동', '바라보는 방향과 방패 조준'),
@@ -96,13 +92,15 @@ class MainMenu:
         ui.panel((338, 87, 942, 632))
         ui.text(374, 572, HEADINGS[self.active_page], 39)
         if self.active_page == 'achievements':
-            ui.text(374, 531, '달성 기록 기능은 준비 중입니다.', 17, MUTED)
-            for index, (name, requirement) in enumerate(ACHIEVEMENTS):
+            count = sum(RECORDS.has(quest_id) for quest_id in QUESTS)
+            ui.text(374, 531, f'누적 달성 {count}/{len(QUESTS)}', 17, MUTED)
+            for index, (quest_id, quest) in enumerate(QUESTS.items()):
                 y = 483 - index * 76
+                earned = RECORDS.has(quest_id)
                 ui.rectangle((374, y + 23, 906, y + 23), LINE)
-                ui.text(374, y, name, 22, GOLD)
-                ui.text(906, y, '미달성', 16, MUTED, 'right')
-                ui.text(374, y - 28, requirement, 17, INK)
+                ui.text(374, y, quest['title'], 22, GOLD)
+                ui.text(906, y, '달성' if earned else '미달성', 16, GOLD if earned else MUTED, 'right')
+                ui.text(374, y - 28, requirement(quest), 17, INK)
         elif self.active_page == 'controls':
             for index, (key, meaning) in enumerate(CONTROLS):
                 y = 498 - index * 65

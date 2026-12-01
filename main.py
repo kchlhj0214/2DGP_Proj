@@ -29,8 +29,8 @@ def main():
     generate()
     import play_mode
     from main_menu import GAME_TITLE, MAIN_MENU
-
     from game_data import VIEWPORTS
+    from quests import RECORDS
 
     report = Path.cwd() / 'patch-test.txt'
     play_mode.test_path = report if report.is_file() else None
@@ -50,10 +50,12 @@ def main():
         canvas.print_fps = lambda: None
         pico2d.SDL_SetWindowTitle(canvas.window, GAME_TITLE.encode('utf-8'))
         game_audio.load_settings(audio_settings)
+        RECORDS.load(audio_settings.with_name('achievements.json'))
         game_audio.start()
         game_framework.run(play_mode if play_mode.test_path is not None else MAIN_MENU)
     finally:
         game_audio.save_settings(audio_settings)
+        RECORDS.save()
         game_audio.finish()
         canvas.print_fps = show_fps
         pico2d.close_canvas()

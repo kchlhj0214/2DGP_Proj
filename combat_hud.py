@@ -18,7 +18,7 @@ class CombatHUD:
 
     def draw(self):
         mode = self.mode
-        if mode.waves.won:
+        if mode.waves.won or mode.result is not None:
             return
         combat, camera = mode.player.combat, mode.camera
         top = camera.height_px - 32
@@ -64,9 +64,7 @@ class CombatHUD:
             self.font.draw(x - 35, y + 58, combat.message, (248, 228, 142))
         if mode.paused:
             return
-        if combat.hp <= 0:
-            self.font.draw(x - 98, y + 96, '쓰러졌습니다 · R로 재시작', (255, 172, 163))
-        elif mode.waves.single_mode is not None and remaining == 0:
+        if mode.waves.single_mode is not None and remaining == 0:
             self.font.draw(x - 118, y + 96, 'Q로 단일 적 테스트 모드 전환', (171, 247, 195))
         elif mode.waves.boss_pending:
             self.font.draw(x - 66, y + 96, '보스 등장', (255, 153, 144))

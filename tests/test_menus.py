@@ -146,14 +146,38 @@ class MenuTests(unittest.TestCase):
             game_framework.frame_time = 0
             play_mode.update()
             victory = play_mode.victory
+            self.assertEqual(set(play_mode.quest_notices.visible), {'restrained_beam', 'no_damage'})
             game_framework.frame_time = victory.music_at
             play_mode.update()
             self.assertEqual(victory.clear_time, active_time)
-            self.assertEqual(victory.result.time_label, f'00:{active_time:05.2f}')
+            self.assertEqual(play_mode.result.time_label, f'00:{active_time:05.2f}')
+            self.assertEqual(play_mode.result.completed_count, 2)
             play_mode.render()
             activate()
             self.assertIs(game_framework.stack[-1], MAIN_MENU)
             self.assertIsNone(play_mode.victory)
+
+    def test_defeat_reports_quest_progress_and_can_start_a_new_run(self):
+        self.press(pico2d.SDLK_RETURN)
+        player, wave = play_mode.player, play_mode.waves
+        game_framework.frame_time = .25
+        play_mode.update()
+        player.combat.take_damage(player.combat.hp)
+        play_mode.update()
+        result = play_mode.result
+        self.assertFalse(result.cleared)
+        self.assertEqual(result.wave_number, 1)
+        self.assertEqual(result.time_label, '00:00.25')
+        self.assertEqual(result.completed_count, 0)
+        self.assertEqual({quest['id']: status for quest, status, _ in result.rows},
+                         {'parry_streak': '최고 0/7회', 'multi_parry': '최고 0/3개',
+                          'restrained_beam': '보스 처치 필요', 'no_damage': '체력 감소 100'})
+        self.assertAlmostEqual(wave.elapsed, .25)
+        play_mode.render()
+        self.press(pico2d.SDLK_RETURN)
+        self.assertIsNot(play_mode.player, player)
+        self.assertIsNone(play_mode.result)
+        self.assertEqual(play_mode.quest_run.damage_taken, 0)
 
     def test_pause_settings_route_the_ui_sample_independently_from_gameplay(self):
         self.press(pico2d.SDLK_RETURN)

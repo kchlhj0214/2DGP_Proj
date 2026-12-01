@@ -8,6 +8,7 @@ import game_audio
 import game_framework
 import game_world
 from arena import Arena
+from battle_result import BattleResult, QuestNotices
 from camera import Camera
 from game_data import ARENAS, CHARACTERS, VIEWPORTS
 from player import Player
@@ -20,6 +21,7 @@ from sprites import SpriteLibrary
 from patch_autopilot import PatchRound
 from pause_menu import PauseMenu
 from presentation_data import VISUALS
+from quests import QuestRun
 from victory import VictorySequence
 
 player = arena = camera = None
@@ -31,18 +33,23 @@ waves = None
 test_path = autopilot = None
 pause_menu = None
 victory = None
+result = None
+quest_run = quest_notices = None
 run_time = 0.0
 
 
 def init():
     global player, arena, camera, focused, paused, enemies, projectiles, waves, autopilot
+    global quest_run, quest_notices
     finish()
     viewport = VIEWPORTS['main']
     camera = Camera(pico2d.get_canvas_width(), pico2d.get_canvas_height(), viewport['height_m'],
                     VISUALS['arena']['floor_y_ratio'])
     arena = Arena(ARENAS['arena'], viewport, camera)
     arena.load_art()
-    player = Player(CHARACTERS['player'], viewport, arena, camera)
+    quest_run = QuestRun(save_enabled=test_path is None)
+    quest_notices = QuestNotices(quest_run)
+    player = Player(CHARACTERS['player'], viewport, arena, camera, quest_run)
     player.sprites = SpriteLibrary()
     player.effects = ImpactEffects(camera, load_media=True)
     game_world.add_object(arena, 0)
@@ -61,7 +68,7 @@ def init():
 
 
 def handle_events():
-    global focused, paused, pause_menu, victory
+    global focused, paused, pause_menu, victory, result, quest_run
     events = pico2d.get_events()
     if any(event.type == pico2d.SDL_QUIT for event in events):
         game_framework.quit()
@@ -92,15 +99,19 @@ def handle_events():
             if event.key == pico2d.SDLK_r:
                 init()
                 break
-            if waves.handle_key(event.key):
-                if victory is not None:
-                    victory.close()
+            if (result is None or victory is not None) and waves.handle_key(event.key):
+                if result is not None:
+                    result.close()
+                    result = None
+                    quest_run = QuestRun(save_enabled=test_path is None)
+                    player.combat.quests = quest_run
+                    quest_notices.reset(quest_run)
                 victory = None
                 break
         if paused:
             action = pause_menu.handle(event)
-        elif victory and victory.result:
-            action = victory.result.handle(event)
+        elif result is not None:
+            action = result.handle(event)
         else:
             if not waves.won:
                 player.handle_event(event)
@@ -119,16 +130,26 @@ def handle_events():
         break
 
 
+def resolve_battle_end():
+    global victory, result
+    if waves.won:
+        waves.resolve_step()
+        quest_run.finish(cleared=True)
+        victory = VictorySequence(player, waves.boss, run_time)
+    else:
+        quest_run.finish(cleared=False)
+        result = BattleResult(False, run_time, waves.number, quest_run)
+
+
 def update():
-    global victory, run_time
+    global run_time, result
     if focused and not paused:
         # 실제 경과 시간을 버리지 않고 작게 나눠 회전 칼의 충돌 누락을 방지한다.
         elapsed = game_framework.frame_time
         remaining = elapsed
         effects = player.effects
-        if waves.won and victory is None:
-            waves.resolve_step()
-            victory = VictorySequence(player, waves.boss, run_time)
+        if victory is None and result is None and (waves.won or player.combat.hp <= 0):
+            resolve_battle_end()
 
         def battle_over():
             return waves.won
@@ -145,6 +166,10 @@ def update():
                     continue
                 if victory is not None:
                     victory.update(remaining)
+                    if victory.done and result is None:
+                        quest_run.records.save()
+                        result = BattleResult(True, victory.clear_time, waves.number, quest_run)
+                if victory is not None or result is not None:
                     effects.update(remaining)
                     break
                 step = min(remaining, SYSTEMS['main']['step_s'])
@@ -160,12 +185,14 @@ def update():
                     if not projectile.active:
                         projectiles.remove(projectile)
                         game_world.remove_object(projectile)
-                waves.resolve_step()
-                if waves.won:
-                    victory = VictorySequence(player, waves.boss, run_time)
+                if waves.won or player.combat.hp <= 0:
+                    resolve_battle_end()
+                else:
+                    waves.resolve_step()
                 remaining -= step
         finally:
             game_framework.frame_time = elapsed
+        quest_notices.update(elapsed)
     camera.follow(player)
     if autopilot is not None:
         autopilot.update(game_framework.frame_time)
@@ -179,8 +206,9 @@ def render():
     foreground = player if victory and victory.roaring else None
     game_world.render(draw_ground_effects, foreground)
     player.effects.draw()
-    if victory and victory.result:
-        victory.result.draw()
+    if result is not None:
+        result.draw()
+    quest_notices.draw()
     if paused and pause_menu:
         pause_menu.draw()
     pico2d.update_canvas()
@@ -208,7 +236,7 @@ def resume():
 
 def finish():
     global player, arena, camera, enemies, projectiles, waves, autopilot, pause_menu, paused, victory
-    global run_time
+    global run_time, result, quest_run, quest_notices
     game_world.clear()
     if pause_menu:
         pause_menu.ui.close()
@@ -223,7 +251,12 @@ def finish():
     waves = None
     autopilot = None
     paused = False
-    if victory is not None:
-        victory.close()
+    if result is not None:
+        result.close()
+        result = None
+    if quest_notices is not None:
+        quest_notices.close()
+        quest_notices = None
+    quest_run = None
     victory = None
     run_time = 0.0
