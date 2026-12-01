@@ -10,8 +10,9 @@ from presentation_data import VISUALS
 
 
 class PlayerCombat:
-    def __init__(self, owner):
+    def __init__(self, owner, quests=None):
         self.owner = owner
+        self.quests = quests
         self.settings = SYSTEMS['main']
         self.hp = self.settings['player_hp']
         self.energy = 0
@@ -25,7 +26,7 @@ class PlayerCombat:
         self.hit_invuln_until = 0.0
         self.success = False
         self.stunned_one = False
-        self.failure_reported = False
+        self.parry_window_closed = True
         self.parry_hit_at = None
         self.beam = None
         self.resolved = set()
@@ -58,8 +59,10 @@ class PlayerCombat:
         self.window = self.stage()['parry_window_s']
         self.success = False
         self.stunned_one = False
-        self.failure_reported = False
+        self.parry_window_closed = False
         self.parry_hit_at = None
+        if self.quests:
+            self.quests.start_parry()
 
     def right_up(self):
         self.right_held = False
@@ -72,6 +75,8 @@ class PlayerCombat:
         energy, stage = self.energy, self.stage()
         self.energy = 0
         self.state = 'beam'
+        if self.quests:
+            self.quests.fire(stage['id'])
         self.beam = Beam(self.owner, energy, stage, self.settings)
         if self.owner.effects:
             self.owner.effects.beam(stage['id'] == 'stage4')
@@ -102,9 +107,12 @@ class PlayerCombat:
         self.time += dt
         if self.state == 'raising':
             elapsed = self.time - self.started
-            if not self.success and elapsed >= self.window and not self.failure_reported:
-                self.feedback('miss')
-                self.failure_reported = True
+            if elapsed >= self.window and not self.parry_window_closed:
+                self.parry_window_closed = True
+                if self.quests:
+                    self.quests.close_parry(self.success)
+                if not self.success:
+                    self.feedback('miss')
             if elapsed + 1e-9 >= self.settings['input_lock_s']:
                 self.state = 'guard' if self.right_held else 'free'
 
@@ -168,6 +176,8 @@ class PlayerCombat:
         if not self.stunned_one and getattr(source, 'can_be_stunned', True):
             source.stun(self.settings['stun_s'])
             self.stunned_one = True
+        if self.quests:
+            self.quests.parry_contact()
         self.feedback('parry')
         return True
 
@@ -200,8 +210,11 @@ class PlayerCombat:
     def take_damage(self, damage):
         previous = self.hp
         self.hp = max(0, self.hp - damage)
+        hp_lost = previous - self.hp
+        if self.quests and hp_lost > 0:
+            self.quests.take_damage(hp_lost)
         if self.owner.effects:
-            self.owner.effects.damage(self.owner, previous - self.hp, player_hit=True)
+            self.owner.effects.damage(self.owner, hp_lost, player_hit=True)
         self.hit_invuln_until = self.time + self.settings['hit_invuln_s']
         if self.hp == 0:
             self.state = 'dead'

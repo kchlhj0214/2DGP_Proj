@@ -302,6 +302,7 @@ def validate_combat(data, scale):
         'enemies': {'id', 'character_id', 'hp', 'speed_kmph', 'damage', 'energy_gain',
                     'attack_gap_m', 'windup_s', 'swing_s', 'recovery_s', 'sword_length_m',
                     'sword_width_m', 'sweep_deg'},
+        'quests': {'id', 'title', 'requirement', 'target', 'version'},
     }
     if set(data) != set(schemas):
         raise ValueError('전투 시트 종류가 올바르지 않습니다.')
@@ -313,15 +314,30 @@ def validate_combat(data, scale):
             if set(row) != columns:
                 raise ValueError(f'{name}: 누락되거나 알 수 없는 셀')
             for field, value in row.items():
-                if field == 'id' or field.endswith('_id'):
-                    if not isinstance(value, str) or not value:
-                        raise ValueError(f'{name}.{field}: 빈 ID')
+                if field in ('id', 'title', 'requirement') or field.endswith('_id'):
+                    if not isinstance(value, str) or not value.strip():
+                        raise ValueError(f'{name}.{field}: 빈 문자열')
+                elif name == 'quests':
+                    if type(value) is not int or value <= 0:
+                        raise ValueError(f'{name}.{field}: 양의 정수가 필요합니다.')
                 elif (isinstance(value, bool) or not isinstance(value, (int, float))
                       or not isfinite(value) or (field not in ('x_m', 'y_m', 'energy_min') and value <= 0)):
                     raise ValueError(f'{name}.{field}: 잘못된 수치')
             if row['id'] in ids:
                 raise ValueError(f'{name}: 중복 ID')
             ids.add(row['id'])
+    quests = {row['id']: row for row in data['quests']}
+    count_quests = {'parry_streak', 'multi_parry'}
+    clear_quests = {'restrained_beam', 'no_damage'}
+    if set(quests) != count_quests | clear_quests:
+        raise ValueError('퀘스트 종류가 올바르지 않습니다.')
+    for quest_id, quest in quests.items():
+        requirement = quest['requirement']
+        if quest_id in count_quests:
+            if '{target}' not in requirement or any(char in requirement.replace('{target}', '') for char in '{}'):
+                raise ValueError(f'{quest_id}: 퀘스트 조건에 목표 횟수가 필요합니다.')
+        elif quest['target'] != 1 or any(char in requirement for char in '{}'):
+            raise ValueError(f'{quest_id}: 클리어형 퀘스트 조건이 올바르지 않습니다.')
     systems = {r['id']: r for r in data['systems']}
     if 'main' not in systems:
         raise ValueError('기본 전투 시스템 누락')

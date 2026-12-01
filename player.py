@@ -10,7 +10,7 @@ from defense import PlayerCombat
 
 
 class Player:
-    def __init__(self, data, viewport, arena, camera):
+    def __init__(self, data, viewport, arena, camera, quests=None):
         self.x = self.y = 0.0  # m
         self.height = viewport['height_m'] * data['height_ratio']
         self.width = self.height * data['width_height_ratio']
@@ -26,7 +26,7 @@ class Player:
         self.knockback = None
         self.visual_motion, self.visual_time = 'idle', 0.0
         self.visual_angle = -pi / 2
-        self.combat = PlayerCombat(self)
+        self.combat = PlayerCombat(self, quests)
 
     def handle_event(self, event):
         if event.type == pico2d.SDL_MOUSEMOTION:
