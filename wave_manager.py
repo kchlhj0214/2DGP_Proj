@@ -215,6 +215,7 @@ class WaveManager:
         if landing is None or not is_free(enemy, *landing):
             landing = self.choose_landing(enemy, gate)
         enemy.x, enemy.y = landing
+        enemy.awareness.spawn_point = landing
         enemy.moving = time > 0
         self.enemies.append(enemy)
         game_world.add_object(enemy, 1)

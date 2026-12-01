@@ -43,7 +43,7 @@ class MeleeEnemy:
         self.moving = False
         self.death_age = 0.0
         detection_radius = 2 * player.arena.radius * SETTINGS['main']['enemy_detection_diameter_ratio']
-        self.awareness = EnemyAwareness(detection_radius, player.height)
+        self.awareness = EnemyAwareness(detection_radius, player.height, (x, y))
 
     def get_bb(self):
         return (self.x - self.width / 2, self.y - self.height / 2,

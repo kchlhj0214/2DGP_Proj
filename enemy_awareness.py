@@ -1,4 +1,4 @@
-"""적의 감지와 마지막 목격 지점 수색."""
+"""적의 감지, 출현 지점 배회와 마지막 목격 지점 수색."""
 
 from math import cos, hypot, sin, sqrt, tau
 from random import random
@@ -7,9 +7,10 @@ from enemy_spacing import EPSILON
 
 
 class EnemyAwareness:
-    def __init__(self, detection_radius, search_radius):
+    def __init__(self, detection_radius, search_radius, spawn_point):
         self.detection_radius = detection_radius
         self.search_radius = search_radius
+        self.spawn_point = spawn_point
         self.last_seen = None
         self.destination = None
         self.travel_budget = 0.0
@@ -23,18 +24,15 @@ class EnemyAwareness:
         return visible
 
     def search(self, enemy, dt):
-        if self.last_seen is None:
-            enemy.moving, enemy.visual_time = False, 0.0
-            return
-
+        center = self.last_seen if self.last_seen is not None else self.spawn_point
         if self.destination is None:
-            self.set_destination(enemy, enemy.constrain_position(*self.last_seen))
+            self.set_destination(enemy, enemy.constrain_position(*center))
         dx, dy = self.destination[0] - enemy.x, self.destination[1] - enemy.y
         distance = hypot(dx, dy)
         if distance <= EPSILON or self.travel_budget <= 0:
             angle, offset = tau * random(), self.search_radius * sqrt(random())
-            x, y = enemy.constrain_position(self.last_seen[0] + offset * cos(angle),
-                                            self.last_seen[1] + offset * sin(angle))
+            x, y = enemy.constrain_position(center[0] + offset * cos(angle),
+                                            center[1] + offset * sin(angle))
             self.set_destination(enemy, (x, y))
             dx, dy = x - enemy.x, y - enemy.y
             distance = hypot(dx, dy)

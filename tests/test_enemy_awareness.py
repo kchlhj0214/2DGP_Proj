@@ -27,17 +27,41 @@ class EnemyAwarenessTests(unittest.TestCase):
             yield arena, player, enemy, shots
 
     def test_detection_radius_is_two_fifths_of_arena_diameter(self):
-        game_framework.frame_time = 1 / 120
         for arena, player, enemy, _ in self.encounters():
             with self.subTest(enemy=enemy.identifier):
                 radius = 2 * arena.radius * 2 / 5
                 player.x = radius + .001
-                enemy.update()
+                self.assertFalse(enemy.awareness.observe(enemy))
                 self.assertIsNone(enemy.awareness.last_seen)
-                self.assertEqual((enemy.x, enemy.y), (0, 0))
                 player.x = radius
-                enemy.update()
+                self.assertTrue(enemy.awareness.observe(enemy))
                 self.assertEqual(enemy.awareness.last_seen, (radius, 0))
+
+    def test_undetected_enemies_wander_near_spawn_until_they_notice_the_player(self):
+        game_framework.frame_time = 1 / 120
+        for arena, player, enemy, shots in self.encounters():
+            with self.subTest(enemy=enemy.identifier):
+                player.x, player.y = player.constrain_position(-arena.radius, 0)
+                spawn_x, spawn_y = enemy.x, enemy.y
+                with patch('enemy_awareness.random', side_effect=cycle((0, .5, .25, .5))):
+                    enemy.update()
+                    first_waypoint = enemy.awareness.destination
+                    self.assertEqual(enemy.pose()[0], 'walk')
+                    for _ in range(120 * 3):
+                        enemy.update()
+                        self.assertLessEqual(hypot(enemy.x - spawn_x, enemy.y - spawn_y),
+                                             enemy.awareness.search_radius + 1e-7)
+                        if enemy.awareness.destination != first_waypoint:
+                            break
+                self.assertNotEqual(enemy.awareness.destination, first_waypoint)
+                self.assertIsNone(enemy.awareness.last_seen)
+                self.assertEqual(enemy.attack_count, 0)
+                self.assertFalse(shots)
+
+                player.x, player.y = enemy.x - 1, enemy.y
+                enemy.update()
+                self.assertEqual(enemy.awareness.last_seen, (player.x, player.y))
+                self.assertIsNone(enemy.awareness.destination)
 
     def test_searches_last_seen_position_before_wandering_and_reacquires(self):
         game_framework.frame_time = 1 / 120

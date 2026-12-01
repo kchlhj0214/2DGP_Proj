@@ -68,6 +68,7 @@ class WaveTests(unittest.TestCase):
         self.assertFalse(waves.enemies)
         elapse(waves, first.arrival_at - waves.elapsed)
         self.assertEqual(waves.enemies, [first.enemy])
+        self.assertEqual(first.enemy.awareness.spawn_point, (first.enemy.x, first.enemy.y))
         self.assertEqual(first.visible, 1)
         elapse(waves, 4)
         for enemy in waves.enemies:

@@ -212,6 +212,8 @@ class OrcBoss(MeleeEnemy):
                     self.begin('charge')
                 elif distance:
                     self.approach(dx, dy, distance, dt)
+            else:
+                self.moving, self.visual_time = False, 0.0
         elif self.state == 'windup' and self.age >= ATTACKS[self.pattern]['windup_s']:
             self.state, self.age = self.pattern, 0.0
             if self.pattern == 'slam':
