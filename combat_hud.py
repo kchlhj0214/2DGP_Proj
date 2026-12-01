@@ -1,4 +1,4 @@
-"""도형 전투 상태, 체력, 에너지와 조작 안내."""
+"""전투 상태, 체력과 에너지를 표시하는 HUD."""
 
 from math import ceil
 from pathlib import Path
@@ -42,16 +42,13 @@ class CombatHUD:
         self.font.draw(24, top - 94, f'{state}  |  남은 적 {remaining}', (225, 234, 244))
         selections = {'all': '혼합', 'melee': '근접만', 'ranged': '원거리만'}
         single = {'none': '적 없음', 'melee': '근접 1마리', 'ranged': '원거리 1마리'}
-        status = (f'Q 테스트  |  {single[mode.waves.single_mode]}' if mode.waves.single_mode is not None
+        status = (f'단일 적 테스트  |  {single[mode.waves.single_mode]}' if mode.waves.single_mode is not None
                   else f'WAVE {mode.waves.number}  |  {selections[mode.waves.selection]}  |  대기 {mode.waves.pending}')
         self.font.draw(24, top - 123, status, (218, 228, 248))
         if mode.waves.remaining_s is not None:
             minutes, seconds = divmod(ceil(mode.waves.remaining_s), 60)
             color = (255, 164, 143) if minutes == 0 else (244, 220, 164)
             self.font.draw(281, top - 123, f'{minutes:02d}:{seconds:02d}', color)
-        self.font.draw(22, 47, 'WASD 이동 | 우클릭 패링/방어 | 좌클릭 광선 | R 재시작 | ESC 일시정지 | F11 전체화면',
-                       (205, 218, 228))
-        self.font.draw(22, 23, '1~4 웨이브 | 8 근접만 | 9 원거리만 | 0 혼합 | Q 적 없음/근접 1/원거리 1', (237, 208, 146))
         x, y = camera.width_px / 2, camera.height_px / 2
         boss = mode.waves.boss
         if boss and boss.hp > 0:
@@ -63,9 +60,5 @@ class CombatHUD:
                                   88, 204, 68, 67, filled=True)
         if combat.time < combat.message_until:
             self.font.draw(x - 35, y + 58, combat.message, (248, 228, 142))
-        if mode.paused:
-            return
-        if mode.waves.single_mode is not None and remaining == 0:
-            self.font.draw(x - 118, y + 96, 'Q로 단일 적 테스트 모드 전환', (171, 247, 195))
-        elif mode.waves.boss_pending:
+        if not mode.paused and mode.waves.boss_pending:
             self.font.draw(x - 66, y + 96, '보스 등장', (255, 153, 144))
